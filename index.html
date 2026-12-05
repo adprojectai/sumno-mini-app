@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="Sumno — библиотека исламских книг на арабском и русском языках." />
+    <title>Sumno — библиотека</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles-minimal.css" />
+    <link rel="stylesheet" href="./styles-controls.css" />
+    <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Sumno — главная" id="brand-home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+          <span>sumno</span>
+        </a>
+        <div class="header-controls">
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Переключить тему" title="Переключить тему">◐</button>
+          <select id="language-select" aria-label="Язык интерфейса" data-i18n-aria="interfaceLanguage">
+            <option value="ru">Русский</option>
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </header>
+
+      <main id="main-content">
+        <section class="intro-section" id="library-view">
+          <div class="intro-row">
+            <div>
+              <h1 data-i18n="library">Библиотека</h1>
+              <p class="intro-copy" data-i18n="tagline">Арабский текст и русский перевод.</p>
+            </div>
+          </div>
+
+          <div class="search-row">
+            <label class="search-box" for="search-input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
+              <input id="search-input" type="search" placeholder="Поиск книги" data-i18n-placeholder="search" autocomplete="off" />
+            </label>
+            <button class="add-button" id="add-book"><span>＋</span> <span data-i18n="addBook">Добавить книгу</span></button>
+          </div>
+          <div class="list-heading-row"><div class="list-heading" data-i18n="books">Книги</div><button class="delete-all" id="delete-all" type="button" data-i18n="deleteAll">Удалить все</button></div>
+          <div class="book-grid" id="book-grid"></div>
+          <div class="empty-state hidden" id="empty-state">
+            <h3 data-i18n="notFound">Книг не найдено</h3>
+          </div>
+        </section>
+
+        <section class="reader-view hidden" id="reader-view">
+          <div class="reader-toolbar">
+            <button class="back-button" id="back-to-library"><span>←</span> <span data-i18n="back">Библиотека</span></button>
+            <div class="reader-book-name"><span class="reader-book-dot"></span><span id="reader-title"></span></div>
+            <span></span>
+          </div>
+          <div class="reader-meta"><span id="reader-author"></span><span class="meta-dot">·</span><span id="reader-file-status" data-i18n="sample">демо-фрагмент</span></div>
+          <p class="reader-description hidden" id="reader-description"></p>
+          <div id="page-search" class="page-search hidden">
+            <label class="search-box" for="page-search-input">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
+              <input id="page-search-input" type="search" placeholder="Поиск по этой книге" data-i18n-placeholder="searchPages" autocomplete="off" />
+            </label>
+            <p id="page-search-status" class="search-status" aria-live="polite"></p>
+            <div id="page-search-results" class="page-search-results"></div>
+          </div>
+          <div id="file-viewer" class="file-viewer hidden">
+            <iframe id="pdf-frame" title="PDF-книга" aria-label="PDF-книга"></iframe>
+          </div>
+          <div class="reading-layout">
+            <article class="reading-panel translation-panel">
+              <div class="panel-heading"><span class="language-label" data-i18n="russian">Русский</span></div>
+              <div class="reading-text" id="translation-text"></div>
+            </article>
+            <article class="reading-panel arabic-panel" dir="rtl">
+              <div class="panel-heading"><span class="language-label" data-i18n="arabic">العربية</span></div>
+              <div class="reading-text arabic-text" id="arabic-text"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer"><span>sumno</span></footer>
+    </div>
+
+    <dialog id="add-dialog" class="add-dialog">
+      <form method="dialog" id="add-form">
+        <div class="dialog-top"><div><h2 id="dialog-title" data-i18n="addBook">Добавить книгу</h2></div><button class="dialog-close" value="cancel" formnovalidate aria-label="Закрыть" data-i18n-aria="close">×</button></div>
+        <p class="dialog-copy" id="dialog-description" data-i18n="addDescription">Добавьте книгу на арабском и её русский перевод.</p>
+        <label><span data-i18n="title">Название</span><input name="title" required maxlength="90" placeholder="Например, название книги" data-i18n-placeholder="titlePlaceholder" /></label>
+        <label><span data-i18n="arabicTitle">Название на арабском</span><input name="arabicTitle" maxlength="120" dir="rtl" placeholder="عنوان الكتاب" data-i18n-placeholder="arabicTitlePlaceholder" /></label>
+        <label><span data-i18n="author">Автор или составитель</span><input name="author" maxlength="90" placeholder="Имя автора" data-i18n-placeholder="authorPlaceholder" /></label>
+        <label><span data-i18n="description">Описание</span><textarea name="description" rows="2" placeholder="Краткое описание книги" data-i18n-placeholder="descriptionPlaceholder"></textarea></label>
+        <label class="file-field"><span data-i18n="fileLabel">Готовая книга (PDF)</span><input name="bookFile" type="file" accept=".pdf,application/pdf" /><small data-i18n="fileHelp">Загрузите PDF, где арабский текст и перевод уже размещены рядом.</small><span id="selected-file-name" class="selected-file-name"></span></label>
+        <label class="rights-check"><input type="checkbox" name="rights" required /> <span data-i18n="rights">У меня есть право публиковать эти тексты или они доступны по открытой лицензии.</span></label>
+        <div class="dialog-actions"><button class="cancel-button" value="cancel" formnovalidate data-i18n="cancel">Отмена</button><button class="submit-button" id="form-submit" value="default" data-i18n="saveBook">Сохранить книгу</button></div>
+      </form>
+    </dialog>
+
+    <div class="toast hidden" id="toast" role="status"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
