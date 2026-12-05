@@ -1,4 +1,5 @@
 const sampleBooks=[
+  {id:'fikh-ibn-abbas',title:'Фикх Ибн Аббаса — том первый',arabicTitle:'فقه ابن عباس',author:'Ибн Аббас',description:'Двуязычная книга в оригинальном PDF.',fileUrl:'./books/fikh-ibn-abbas.pdf',fileName:'Фикх.pdf'},
   {id:'quran',title:'Коран',arabicTitle:'القرآن الكريم',author:'Арабский текст и русский перевод',description:'Демонстрационный образец чтения.',translation:'Во имя Аллаха, Милостивого, Милосердного.\n\nХвала Аллаху, Господу миров, Милостивому, Милосердному, Властителю Дня воздаяния.\n\nТебе одному мы поклоняемся и Тебя одного просим о помощи.\n\nВеди нас прямым путём — путём тех, кого Ты облагодетельствовал, не тех, на кого пал гнев, и не заблудших.',arabic:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n\nالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۞ الرَّحْمَٰنِ الرَّحِيمِ ۞ مَالِكِ يَوْمِ الدِّينِ\n\nإِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ\n\nاهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۞ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ'},
   {id:'riyad',title:'Сады праведных',arabicTitle:'رياض الصالحين',author:'Имам ан-Навави',description:'Демонстрационный образец чтения.',translation:'Здесь будет текст книги на русском языке. В готовом приложении он будет показан рядом с арабским оригиналом.',arabic:'يُضَافُ النَّصُّ الْكَامِلُ لِلْكِتَابِ بَعْدَ تَجْهِيزِ النُّسْخَةِ وَالتَّحَقُّقِ مِنْ حُقُوقِ النَّشْرِ.'},
   {id:'hisn',title:'Крепость мусульманина',arabicTitle:'حصن المسلم',author:'Саид ибн Али аль-Кахтани',description:'Демонстрационный образец чтения.',translation:'Здесь будет русский перевод дуа и азкаров из книги.',arabic:'بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ'},
@@ -69,11 +70,18 @@ async function clearPdfFiles(){try{const db=await openPdfDatabase();await new Pr
 function releasePdfView(){pdfLoadSequence++;const frame=document.querySelector('#pdf-frame');frame.src='about:blank';if(activePdfUrl){URL.revokeObjectURL(activePdfUrl);activePdfUrl=null}activePdfFile=null}
 async function loadPdfBook(book,pageNumber=1){
   const sequence=pdfLoadSequence;
-  const file=await loadPdfFile(book.fileKey);
+  const file=await getPdfFile(book);
   if(sequence!==pdfLoadSequence||currentBook?.id!==book.id)return;
   if(!file)throw new Error('PDF file is missing');
   activePdfFile=file;activePdfUrl=URL.createObjectURL(file);
   document.querySelector('#pdf-frame').src=`${activePdfUrl}#page=${Math.max(1,Math.floor(pageNumber))}&view=fit&toolbar=0&navpanes=0`;
+}
+function bookHasPdf(book){return Boolean(book?.fileKey||book?.fileUrl)}
+function pdfCacheKey(book){return book?.fileKey||book?.fileUrl||''}
+async function getPdfFile(book){
+  if(book?.fileUrl){const response=await fetch(book.fileUrl);if(!response.ok)throw new Error('PDF file is unavailable');return response.blob()}
+  if(book?.fileKey)return loadPdfFile(book.fileKey);
+  return null;
 }
 function applyLanguage(language){
   currentLanguage=ui[language]?language:'ru';localStorage.setItem(languageKey,currentLanguage);document.documentElement.lang=currentLanguage;document.documentElement.dir=currentLanguage==='ar'?'rtl':'ltr';
@@ -123,12 +131,12 @@ function pdfjsLibrary(){
   return pdfjsLibraryPromise;
 }
 async function getPdfPagesText(book){
-  if(pdfPageTextCache.has(book.fileKey))return pdfPageTextCache.get(book.fileKey);
-  const file=await loadPdfFile(book.fileKey);if(!file)throw new Error('PDF file is missing');
+  const key=pdfCacheKey(book);if(pdfPageTextCache.has(key))return pdfPageTextCache.get(key);
+  const file=await getPdfFile(book);if(!file)throw new Error('PDF file is missing');
   const lib=await pdfjsLibrary();const doc=await lib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const pages=[];
   try{for(let pageNumber=1;pageNumber<=doc.numPages;pageNumber++){const page=await doc.getPage(pageNumber);const content=await page.getTextContent();pages.push({number:pageNumber,text:normalizeSearchText(content.items.map(item=>item.str||'').join(' '))})}}
   finally{await doc.destroy()}
-  pdfPageTextCache.set(book.fileKey,pages);return pages;
+  pdfPageTextCache.set(key,pages);return pages;
 }
 function renderBooks(){
   const query=normalizeSearchText(searchInput.value);
@@ -136,17 +144,17 @@ function renderBooks(){
   drawBookCards(books);
 }
 function drawBookCards(books){
-  grid.innerHTML=books.map(book=>`<article class="book-card"><div class="book-cover"><span class="cover-brand">SUMNO</span><span class="cover-arabic" dir="rtl">${escapeHTML(book.arabicTitle||'')}</span><span class="cover-title">${escapeHTML(localized(book,'title'))}</span><span class="cover-author">${escapeHTML(localized(book,'author'))}</span></div><div class="card-body"><h3 class="card-title">${escapeHTML(localized(book,'title'))}</h3><p class="card-author">${escapeHTML(localized(book,'author'))}</p>${book.description?`<p class="card-description">${escapeHTML(book.description)}</p>`:''}<div class="card-footer"><button type="button" class="open-book" data-open="${escapeHTML(book.id)}">${currentLanguage==='ar'?'فتح →':currentLanguage==='en'?'Open →':'Открыть →'}</button><button type="button" class="manage-book" data-edit="${escapeHTML(book.id)}" aria-label="${escapeHTML(tr('edit'))}" title="${escapeHTML(tr('edit'))}">${escapeHTML(tr('edit'))}</button><button type="button" class="delete-book" data-delete="${escapeHTML(book.id)}" aria-label="${escapeHTML(tr('delete'))}" title="${escapeHTML(tr('delete'))}">×</button></div></div></article>`).join('');
+  grid.innerHTML=books.map(book=>`<article class="book-card"><div class="book-cover" data-open="${escapeHTML(book.id)}" role="button" tabindex="0" aria-label="${escapeHTML(localized(book,'title'))}"><span class="cover-brand">SUMNO</span><span class="cover-arabic" dir="rtl">${escapeHTML(book.arabicTitle||'')}</span><span class="cover-title">${escapeHTML(localized(book,'title'))}</span><span class="cover-author">${escapeHTML(localized(book,'author'))}</span></div><div class="card-body"><h3 class="card-title">${escapeHTML(localized(book,'title'))}</h3><p class="card-author">${escapeHTML(localized(book,'author'))}</p>${book.description?`<p class="card-description">${escapeHTML(book.description)}</p>`:''}<div class="card-footer"><button type="button" class="manage-book" data-edit="${escapeHTML(book.id)}" aria-label="${escapeHTML(tr('edit'))}" title="${escapeHTML(tr('edit'))}">${escapeHTML(tr('edit'))}</button><button type="button" class="delete-book" data-delete="${escapeHTML(book.id)}" aria-label="${escapeHTML(tr('delete'))}" title="${escapeHTML(tr('delete'))}">×</button></div></div></article>`).join('');
   document.querySelector('#empty-state').classList.toggle('hidden',books.length>0);
   document.querySelector('#delete-all').disabled=books.length===0;
-  grid.querySelectorAll('[data-open]').forEach(button=>button.addEventListener('click',()=>openBook(button.dataset.open)));
+  grid.querySelectorAll('[data-open]').forEach(cover=>{cover.addEventListener('click',()=>openBook(cover.dataset.open));cover.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBook(cover.dataset.open)}})});
   grid.querySelectorAll('[data-edit]').forEach(button=>button.addEventListener('click',()=>editBook(button.dataset.edit)));
   grid.querySelectorAll('[data-delete]').forEach(button=>button.addEventListener('click',e=>{e.stopPropagation();deleteBook(button.dataset.delete)}));
 }
 async function searchSelectedBookPages(){
   const sequence=++pageSearchSequence;const query=normalizeSearchText(document.querySelector('#page-search-input').value);const status=document.querySelector('#page-search-status');const results=document.querySelector('#page-search-results');results.innerHTML='';
   if(query.length<2){status.textContent='';return}
-  const book=currentBook;if(!book?.fileKey){status.textContent='';return}
+  const book=currentBook;if(!bookHasPdf(book)){status.textContent='';return}
   status.textContent=tr('searching');
   try{
     const pages=await getPdfPagesText(book);if(sequence!==pageSearchSequence||currentBook?.id!==book.id)return;
@@ -157,22 +165,22 @@ async function searchSelectedBookPages(){
   }catch{if(sequence===pageSearchSequence)status.textContent=tr('searchUnavailable')}
 }
 function openPdfPage(pageNumber){
-  if(!activePdfUrl||!activePdfFile||!currentBook?.fileKey)return;
+  if(!activePdfUrl||!activePdfFile||!bookHasPdf(currentBook))return;
   const previousUrl=activePdfUrl;activePdfUrl=URL.createObjectURL(activePdfFile);
   const page=Math.max(1,Math.floor(pageNumber));document.querySelector('#pdf-frame').src=`${activePdfUrl}#page=${page}&view=fit&toolbar=0&navpanes=0`;
   setTimeout(()=>URL.revokeObjectURL(previousUrl),5000);
 }
 function openBook(id,pageNumber=1){
   const book=allBooks().find(item=>item.id===id);if(!book)return;currentBook=book;
-  pageSearchSequence++;clearTimeout(pageSearchTimer);document.querySelector('#page-search-input').value='';document.querySelector('#page-search-status').textContent='';document.querySelector('#page-search-results').innerHTML='';document.querySelector('#page-search').classList.toggle('hidden',!book.fileKey);
+  pageSearchSequence++;clearTimeout(pageSearchTimer);document.querySelector('#page-search-input').value='';document.querySelector('#page-search-status').textContent='';document.querySelector('#page-search-results').innerHTML='';document.querySelector('#page-search').classList.toggle('hidden',!bookHasPdf(book));
   releasePdfView();
   document.querySelector('.app-shell').classList.add('reading-mode');
   document.querySelector('#reader-title').textContent=localized(book,'title');
   document.querySelector('#reader-author').textContent=localized(book,'author');
-  document.querySelector('#reader-file-status').textContent=tr(book.fileKey?'pdfBook':'sample');
+  document.querySelector('#reader-file-status').textContent=tr(bookHasPdf(book)?'pdfBook':'sample');
   const description=document.querySelector('#reader-description');description.textContent=book.description||'';description.classList.toggle('hidden',!book.description);
   const fileViewer=document.querySelector('#file-viewer');const readingLayout=document.querySelector('.reading-layout');
-  if(book.fileKey){fileViewer.classList.remove('hidden');readingLayout.classList.add('hidden');loadPdfBook(book,pageNumber).catch(()=>{if(currentBook?.id===book.id){fileViewer.classList.add('hidden');readingLayout.classList.remove('hidden');showToast(tr('fileMissing'))}})}
+  if(bookHasPdf(book)){fileViewer.classList.remove('hidden');readingLayout.classList.add('hidden');loadPdfBook(book,pageNumber).catch(()=>{if(currentBook?.id===book.id){fileViewer.classList.add('hidden');readingLayout.classList.remove('hidden');showToast(tr('fileMissing'))}})}
   else{fileViewer.classList.add('hidden');readingLayout.classList.remove('hidden');document.querySelector('#translation-text').innerHTML=(book.translation||'').split('\n\n').map(p=>`<p>${escapeHTML(p)}</p>`).join('');document.querySelector('#arabic-text').innerHTML=(book.arabic||'').split('\n\n').map(p=>`<p>${escapeHTML(p)}</p>`).join('')}
   document.querySelector('#library-view').classList.add('hidden');
   document.querySelector('#reader-view').classList.remove('hidden');
@@ -197,7 +205,7 @@ document.querySelector('#add-form').addEventListener('submit',async e=>{
   const id=editingBookId||'added-'+Date.now();
   const original=editingBookId?allBooks().find(item=>item.id===editingBookId):null;
   if(selectedFile){try{await savePdfFile(id,selectedFile);pdfPageTextCache.delete(id)}catch{showToast(tr('fileMissing'));return}}
-  const book={id,title:String(data.get('title')||'').trim(),arabicTitle:String(data.get('arabicTitle')||'').trim(),author:String(data.get('author')||'').trim(),description:String(data.get('description')||'').trim(),fileKey:selectedFile?id:original?.fileKey||'',fileName:selectedFile?.name||original?.fileName||'',translation:original?.translation||'',arabic:original?.arabic||'',_edited:true};
+  const book={id,title:String(data.get('title')||'').trim(),arabicTitle:String(data.get('arabicTitle')||'').trim(),author:String(data.get('author')||'').trim(),description:String(data.get('description')||'').trim(),fileKey:selectedFile?id:original?.fileKey||'',fileUrl:selectedFile?'':original?.fileUrl||'',fileName:selectedFile?.name||original?.fileName||'',translation:original?.translation||'',arabic:original?.arabic||'',_edited:true};
   if(!editingBookId)extraBooks=[book,...extraBooks];
   else if(extraBooks.some(item=>item.id===id))extraBooks=extraBooks.map(item=>item.id===id?book:item);
   else bookOverrides[id]=book;
