@@ -63,6 +63,7 @@
           </div>
           <div class="reader-meta"><span id="reader-author"></span><span class="meta-dot">·</span><span id="reader-file-status" data-i18n="sample">демо-фрагмент</span></div>
           <p class="reader-description hidden" id="reader-description"></p>
+          <a class="reader-source hidden" id="reader-source" target="_blank" rel="noopener noreferrer" data-meta-label="sourceLink">Источник издания</a>
           <div id="page-search" class="page-search hidden">
             <label class="search-box" for="page-search-input">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2"></path></svg>
@@ -99,6 +100,13 @@
         <label><span data-i18n="arabicTitle">Название на арабском</span><input name="arabicTitle" maxlength="120" dir="rtl" placeholder="عنوان الكتاب" data-i18n-placeholder="arabicTitlePlaceholder" /></label>
         <label><span data-i18n="author">Автор или составитель</span><input name="author" maxlength="90" placeholder="Имя автора" data-i18n-placeholder="authorPlaceholder" /></label>
         <label><span data-i18n="description">Описание</span><textarea name="description" rows="2" placeholder="Краткое описание книги" data-i18n-placeholder="descriptionPlaceholder"></textarea></label>
+        <label><span data-meta-label="sourceUrl">Ссылка на оригинальный PDF (если не загружаете файл)</span><input name="sourceUrl" type="url" placeholder="https://…" /></label>
+        <label><span data-meta-label="collectionTitle">Название сборника (необязательно)</span><input name="collectionTitle" maxlength="90" placeholder="Например, Сахих аль-Бухари" /></label>
+        <label><span data-meta-label="collectionArabicTitle">Название сборника на арабском</span><input name="collectionArabicTitle" maxlength="120" dir="rtl" /></label>
+        <label><span data-meta-label="collectionAuthor">Автор сборника</span><input name="collectionAuthor" maxlength="90" /></label>
+        <label><span data-meta-label="collectionDescription">Описание сборника</span><input name="collectionDescription" maxlength="500" /></label>
+        <label><span data-meta-label="volumeNumber">Номер тома</span><input name="volumeNumber" inputmode="numeric" maxlength="10" placeholder="1" /></label>
+        <label><span data-meta-label="sourcePage">Страница источника</span><input name="sourcePage" type="url" placeholder="https://…" /></label>
         <label class="file-field"><span data-i18n="fileLabel">Готовая книга (PDF)</span><input name="bookFile" type="file" accept=".pdf,application/pdf" /><small data-i18n="fileHelp">Загрузите PDF, где арабский текст и перевод уже размещены рядом.</small><span id="selected-file-name" class="selected-file-name"></span></label>
         <label class="file-field"><span data-i18n="coverLabel">Обложка книги (необязательно)</span><input name="coverFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" /><small data-i18n="coverHelp">JPG, PNG или WebP, до 5 МБ. При редактировании загрузите новую, чтобы заменить текущую.</small><span id="selected-cover-name" class="selected-file-name"></span></label>
         <label class="rights-check"><input type="checkbox" name="rights" required /> <span data-i18n="rights">У меня есть право публиковать эти тексты или они доступны по открытой лицензии.</span></label>

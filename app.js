@@ -59,6 +59,7 @@ const ui={
   en:{library:'Library',tagline:'Arabic text and Russian translation.',search:'Search books',addBook:'Add a book',books:'Books',notFound:'No books found',back:'Library',sample:'sample text',pdfBook:'PDF book',russian:'Russian',arabic:'Arabic',title:'Title',arabicTitle:'Arabic title',author:'Author or editor',description:'Description',russianText:'Russian text',arabicText:'Arabic text',fileLabel:'Ready bilingual book (PDF)',fileHelp:'Upload one PDF that already has Arabic and Russian side by side.',coverLabel:'Book cover (optional)',coverHelp:'JPG, PNG or WebP, up to 5 MB. Upload a replacement while editing.',adminTitle:'Owner access',adminDescription:'Enter the owner code to add and edit books in the shared library.',adminKey:'Owner code',verifyOwner:'Continue',invalidAdminKey:'The owner code was not accepted.',sharedLoadFailed:'Could not load the shared library.',sharedSaveFailed:'Could not save changes. Check your connection.',rights:'I have the right to publish this file, or it is available under an open license.',cancel:'Cancel',saveBook:'Save book',saveChanges:'Save changes',editBook:'Edit book',close:'Close',interfaceLanguage:'Interface language',addDescription:'Add the ready PDF and book details. No translation is needed.',editDescription:'Change book details or replace the PDF file.',titlePlaceholder:'Book title',arabicTitlePlaceholder:'Arabic book title',authorPlaceholder:'Author name',descriptionPlaceholder:'Short book description',russianPlaceholder:'Book text in Russian',arabicPlaceholder:'Arabic book text',fileRequired:'Choose a bilingual PDF book.',invalidPdf:'Only PDF files are accepted.',invalidCover:'Upload a JPG, PNG or WebP cover.',coverTooLarge:'The cover must be 5 MB or smaller.',coverSaveFailed:'Could not save the cover.',fileMissing:'Could not open the saved PDF.',themeToggle:'Switch color theme',edit:'Edit',delete:'Delete',deleteAll:'Delete all',deleteConfirm:'Delete “{title}”?',deleteAllConfirm:'Delete every book in the library? This cannot be undone.',deleted:'Book deleted',allDeleted:'All books deleted',added:'Book added',updated:'Changes saved'},
   ar:{library:'المكتبة',tagline:'النص العربي والترجمة الروسية.',search:'ابحث عن كتاب',addBook:'إضافة كتاب',books:'الكتب',notFound:'لم يتم العثور على كتب',back:'المكتبة',sample:'نص تجريبي',pdfBook:'كتاب PDF',russian:'الروسية',arabic:'العربية',title:'العنوان',arabicTitle:'العنوان بالعربية',author:'المؤلف أو المحقق',description:'وصف الكتاب',russianText:'النص الروسي',arabicText:'النص العربي',fileLabel:'كتاب جاهز باللغتين (PDF)',fileHelp:'ارفع ملف PDF واحداً يحتوي على العربية والترجمة الروسية جنباً إلى جنب.',coverLabel:'غلاف الكتاب (اختياري)',coverHelp:'JPG أو PNG أو WebP، حتى 5 ميغابايت. ارفع غلافاً جديداً لاستبدال الحالي.',adminTitle:'دخول المالك',adminDescription:'أدخل رمز المالك لإضافة الكتب وتعديلها في المكتبة المشتركة.',adminKey:'رمز المالك',verifyOwner:'متابعة',invalidAdminKey:'رمز المالك غير صحيح.',sharedLoadFailed:'تعذر تحميل المكتبة المشتركة.',sharedSaveFailed:'تعذر حفظ التغييرات. تحقق من الاتصال.',rights:'أملك حق نشر هذا الملف أو أنه متاح بترخيص مفتوح.',cancel:'إلغاء',saveBook:'حفظ الكتاب',saveChanges:'حفظ التغييرات',editBook:'تعديل الكتاب',close:'إغلاق',interfaceLanguage:'لغة الواجهة',addDescription:'أضف ملف PDF الجاهز ومعلومات الكتاب. لا حاجة إلى الترجمة.',editDescription:'عدّل معلومات الكتاب أو استبدل ملف PDF.',titlePlaceholder:'عنوان الكتاب',arabicTitlePlaceholder:'عنوان الكتاب بالعربية',authorPlaceholder:'اسم المؤلف',descriptionPlaceholder:'نبذة قصيرة عن الكتاب',russianPlaceholder:'نص الكتاب باللغة الروسية',arabicPlaceholder:'نص الكتاب باللغة العربية',fileRequired:'اختر كتاباً ثنائياً بصيغة PDF.',invalidPdf:'يمكن رفع ملفات PDF فقط.',invalidCover:'ارفع غلافاً بصيغة JPG أو PNG أو WebP.',coverTooLarge:'يجب ألا يتجاوز حجم الغلاف 5 ميغابايت.',coverSaveFailed:'تعذر حفظ الغلاف.',fileMissing:'تعذر فتح ملف PDF المحفوظ.',themeToggle:'تغيير المظهر',edit:'تعديل',delete:'حذف',deleteAll:'حذف الكل',deleteConfirm:'هل تريد حذف «{title}»؟',deleteAllConfirm:'هل تريد حذف جميع الكتب؟ لا يمكن التراجع عن هذا الإجراء.',deleted:'تم حذف الكتاب',allDeleted:'تم حذف جميع الكتب',added:'تمت إضافة الكتاب',updated:'تم حفظ التغييرات'}
 };
+const metadataLabels={ru:{sourceUrl:'Ссылка на оригинальный PDF (если не загружаете файл)',collectionTitle:'Название сборника (необязательно)',collectionArabicTitle:'Название сборника на арабском',collectionAuthor:'Автор сборника',collectionDescription:'Описание сборника',volumeNumber:'Номер тома',sourcePage:'Страница источника',sourceLink:'Источник издания'},en:{sourceUrl:'Original PDF link (if you are not uploading a file)',collectionTitle:'Collection title (optional)',collectionArabicTitle:'Collection title in Arabic',collectionAuthor:'Collection author',collectionDescription:'Collection description',volumeNumber:'Volume number',sourcePage:'Source page',sourceLink:'Edition source'},ar:{sourceUrl:'رابط ملف PDF الأصلي (إن لم ترفع ملفاً)',collectionTitle:'عنوان المجموعة (اختياري)',collectionArabicTitle:'عنوان المجموعة بالعربية',collectionAuthor:'مؤلف المجموعة',collectionDescription:'وصف المجموعة',volumeNumber:'رقم المجلد',sourcePage:'صفحة المصدر',sourceLink:'مصدر الطبعة'}};
 const bookCopies={
   quran:{en:['The Quran','Arabic text and Russian translation'],ar:['القرآن الكريم','النص العربي والترجمة الروسية']},
   riyad:{en:['Gardens of the Righteous','Imam an-Nawawi'],ar:['رياض الصالحين','الإمام النووي']},
@@ -94,13 +95,14 @@ async function clearPdfFiles(){try{const db=await openPdfDatabase();await new Pr
 function releasePdfView(){pdfLoadSequence++;const frame=document.querySelector('#pdf-frame');frame.src='about:blank';if(activePdfUrl){URL.revokeObjectURL(activePdfUrl);activePdfUrl=null}activePdfFile=null}
 async function loadPdfBook(book,pageNumber=1){
   const sequence=pdfLoadSequence;
+  if(book.sourceUrl){document.querySelector('#pdf-frame').src=`${book.sourceUrl}#page=${Math.max(1,Math.floor(pageNumber))}&view=FitH`;return}
   const file=await getPdfFile(book);
   if(sequence!==pdfLoadSequence||currentBook?.id!==book.id)return;
   if(!file)throw new Error('PDF file is missing');
   activePdfFile=file;activePdfUrl=URL.createObjectURL(file);
   document.querySelector('#pdf-frame').src=`${activePdfUrl}#page=${Math.max(1,Math.floor(pageNumber))}&view=fit&toolbar=0&navpanes=0`;
 }
-function bookHasPdf(book){return Boolean(book?.fileKey||book?.fileUrl)}
+function bookHasPdf(book){return Boolean(book?.fileKey||book?.fileUrl||book?.sourceUrl)}
 function pdfCacheKey(book){return book?.fileKey||book?.fileUrl||''}
 async function getPdfFile(book){
   if(book?.fileUrl){const response=await fetch(book.fileUrl);if(!response.ok)throw new Error('PDF file is unavailable');return response.blob()}
@@ -151,6 +153,7 @@ function applyLanguage(language){
   document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=tr(el.dataset.i18n));
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>el.placeholder=tr(el.dataset.i18nPlaceholder));
   document.querySelectorAll('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',tr(el.dataset.i18nAria)));
+  document.querySelectorAll('[data-meta-label]').forEach(el=>el.textContent=metadataLabels[currentLanguage]?.[el.dataset.metaLabel]||metadataLabels.ru[el.dataset.metaLabel]||'');
   document.querySelector('#category-field-label').textContent=({ru:'Раздел книги',en:'Book section',ar:'قسم الكتاب'})[currentLanguage];populateCategorySelect();
   const themeToggle=document.querySelector('#theme-toggle');themeToggle.setAttribute('aria-label',tr('themeToggle'));themeToggle.title=tr('themeToggle');
   document.querySelector('#language-select').value=currentLanguage;renderBooks();if(currentBook)openBook(currentBook.id);
@@ -186,8 +189,9 @@ async function deleteAllBooks(){
 }
 function openBookForm(book=null){
   const form=document.querySelector('#add-form');form.reset();editingBookId=book?.id||null;
-  form.elements.bookFile.required=!book;form.elements.bookFile.setCustomValidity(book?'':tr('fileRequired'));
+  form.elements.bookFile.required=false;form.elements.bookFile.setCustomValidity('');
   form.elements.title.value=book?.title||'';form.elements.category.value=book?.category||'';form.elements.arabicTitle.value=book?.arabicTitle||'';form.elements.author.value=book?.author||'';form.elements.description.value=book?.description||'';
+  form.elements.sourceUrl.value=book?.sourceUrl||'';form.elements.collectionTitle.value=book?.collectionTitle||'';form.elements.collectionArabicTitle.value=book?.collectionArabicTitle||'';form.elements.collectionAuthor.value=book?.collectionAuthor||'';form.elements.collectionDescription.value=book?.collectionDescription||'';form.elements.volumeNumber.value=book?.volumeNumber||'';form.elements.sourcePage.value=book?.sourcePage||'';
   document.querySelector('#selected-file-name').textContent=book?.fileName?`${currentLanguage==='en'?'Current file':currentLanguage==='ar'?'الملف الحالي':'Текущий файл'}: ${book.fileName}`:'';
   document.querySelector('#selected-cover-name').textContent=book?.coverFileName?`${currentLanguage==='en'?'Current cover':currentLanguage==='ar'?'الغلاف الحالي':'Текущая обложка'}: ${book.coverFileName}`:'';
   document.querySelector('#dialog-title').textContent=tr(editingBookId?'editBook':'addBook');
@@ -213,18 +217,28 @@ async function getPdfPagesText(book){
 function renderBooks(){
   const query=normalizeSearchText(searchInput.value);
   renderCategoryFilters();
-  const selectedBooks=allBooks().filter(book=>selectedCategory==='all'||(book.category||'other')===selectedCategory);
-  const books=selectedBooks.filter(book=>!query||normalizeSearchText([book.title,book.arabicTitle,book.author,localized(book,'title'),localized(book,'author')].join(' ')).includes(query));
-  document.querySelector('.list-heading').textContent=categoryLabel(selectedCategory);
+  const all=allBooks();
+  const collectionGroups=[...new Map(all.filter(book=>book.collectionId).map(book=>[book.collectionId,{id:book.collectionId,title:book.collectionTitle||book.title,arabicTitle:book.collectionArabicTitle||'',author:book.collectionAuthor||book.author,category:book.category,description:book.collectionDescription||'',isCollection:true,volumeCount:all.filter(volume=>volume.collectionId===book.collectionId).length}])).values()];
+  const collection=collectionGroups.find(book=>book.id===activeCollectionId);
+  const childBooks=collection?all.filter(book=>book.collectionId===activeCollectionId).sort((a,b)=>(Number(a.volumeNumber)||0)-(Number(b.volumeNumber)||0)):[];
+  let books=collection?childBooks.filter(book=>!query||normalizeSearchText([book.title,book.arabicTitle,book.author].join(' ')).includes(query)):all.filter(book=>!book.collectionId&&(selectedCategory==='all'||(book.category||'other')===selectedCategory)).filter(book=>!query||normalizeSearchText([book.title,book.arabicTitle,book.author,localized(book,'title'),localized(book,'author')].join(' ')).includes(query));
+  if(!collection&&(!selectedCategory||selectedCategory==='all'||collectionGroups.some(group=>group.category===selectedCategory)))books=[...collectionGroups.filter(group=>(selectedCategory==='all'||group.category===selectedCategory)&&(!query||normalizeSearchText([group.title,group.arabicTitle,group.author].join(' ')).includes(query))),...books];
+  const heading=document.querySelector('.list-heading');heading.textContent=collection?collection.title:categoryLabel(selectedCategory);
+  let back=document.querySelector('#collection-back');
+  if(collection){if(!back){back=document.createElement('button');back.id='collection-back';back.type='button';back.className='collection-back';document.querySelector('.list-heading-row').prepend(back);back.addEventListener('click',()=>{activeCollectionId='';searchInput.value='';renderBooks()})}back.textContent=`← ${categoryLabel(collection.category)}`;back.classList.remove('hidden')}
+  else if(back)back.classList.add('hidden');
+  document.querySelector('#delete-all').classList.toggle('hidden',collection);
   drawBookCards(books);
 }
+let activeCollectionId='';
+function openCollection(id){activeCollectionId=id;selectedCategory='hadith';searchInput.value='';renderBooks();window.scrollTo({top:0,behavior:'smooth'})}
 function drawBookCards(books){
   coverLoadSequence++;coverObjectUrls.forEach(url=>URL.revokeObjectURL(url));coverObjectUrls=[];
-  grid.innerHTML=books.map(book=>`<article class="book-card"><div class="book-cover" data-open="${escapeHTML(book.id)}" role="button" tabindex="0" aria-label="${escapeHTML(localized(book,'title'))}"><img class="book-cover-image hidden" alt="${escapeHTML(localized(book,'title'))}" /><span class="cover-brand">SUMNO</span><span class="cover-arabic" dir="rtl">${escapeHTML(book.arabicTitle||'')}</span><span class="cover-title">${escapeHTML(localized(book,'title'))}</span><span class="cover-author">${escapeHTML(localized(book,'author'))}</span></div><div class="card-body"><p class="card-category">${escapeHTML(categoryLabel(book.category||'other'))}</p><h3 class="card-title">${escapeHTML(localized(book,'title'))}</h3><p class="card-author">${escapeHTML(localized(book,'author'))}</p>${book.description?`<p class="card-description">${escapeHTML(book.description)}</p>`:''}<div class="card-footer"><button type="button" class="manage-book" data-edit="${escapeHTML(book.id)}" aria-label="${escapeHTML(tr('edit'))}" title="${escapeHTML(tr('edit'))}">${escapeHTML(tr('edit'))}</button><button type="button" class="delete-book" data-delete="${escapeHTML(book.id)}" aria-label="${escapeHTML(tr('delete'))}" title="${escapeHTML(tr('delete'))}">×</button></div></div></article>`).join('');
+  grid.innerHTML=books.map(book=>`<article class="book-card"><div class="book-cover" data-open="${escapeHTML(book.id)}" role="button" tabindex="0" aria-label="${escapeHTML(localized(book,'title'))}"><img class="book-cover-image hidden" alt="${escapeHTML(localized(book,'title'))}" /><span class="cover-brand">SUMNO</span><span class="cover-arabic" dir="rtl">${escapeHTML(book.arabicTitle||'')}</span><span class="cover-title">${escapeHTML(localized(book,'title'))}</span><span class="cover-author">${escapeHTML(localized(book,'author'))}</span></div><div class="card-body"><p class="card-category">${escapeHTML(categoryLabel(book.category||'other'))}</p><h3 class="card-title">${escapeHTML(localized(book,'title'))}</h3><p class="card-author">${escapeHTML(localized(book,'author'))}</p>${book.description?`<p class="card-description">${escapeHTML(book.description)}</p>`:''}${book.isCollection?`<div class="card-footer collection-footer">${book.volumeCount||0} томов</div>`:`<div class="card-footer"><button type="button" class="manage-book" data-edit="${escapeHTML(book.id)}" aria-label="${escapeHTML(tr('edit'))}" title="${escapeHTML(tr('edit'))}">${escapeHTML(tr('edit'))}</button><button type="button" class="delete-book" data-delete="${escapeHTML(book.id)}" aria-label="${escapeHTML(tr('delete'))}" title="${escapeHTML(tr('delete'))}">×</button></div>`}</div></article>`).join('');
   const sequence=coverLoadSequence;grid.querySelectorAll('.book-cover').forEach(async cover=>{const book=books.find(item=>item.id===cover.dataset.open);if(!bookHasCover(book))return;try{const file=await getCoverFile(book);if(!file||sequence!==coverLoadSequence)return;const url=URL.createObjectURL(file);coverObjectUrls.push(url);const image=cover.querySelector('.book-cover-image');image.src=url;image.classList.remove('hidden');cover.classList.add('has-cover')}catch{}});
   document.querySelector('#empty-state').classList.toggle('hidden',books.length>0);
   document.querySelector('#delete-all').disabled=books.length===0;
-  grid.querySelectorAll('[data-open]').forEach(cover=>{cover.addEventListener('click',()=>openBook(cover.dataset.open));cover.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBook(cover.dataset.open)}})});
+  grid.querySelectorAll('[data-open]').forEach(cover=>{const open=()=>{const book=books.find(item=>item.id===cover.dataset.open);if(book?.isCollection)openCollection(book.id);else openBook(cover.dataset.open)};cover.addEventListener('click',open);cover.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
   grid.querySelectorAll('[data-edit]').forEach(button=>button.addEventListener('click',()=>editBook(button.dataset.edit)));
   grid.querySelectorAll('[data-delete]').forEach(button=>button.addEventListener('click',e=>{e.stopPropagation();deleteBook(button.dataset.delete)}));
   updateAdminControls();
@@ -233,7 +247,7 @@ function bookHasCover(book){return Boolean(book?.coverKey||book?.coverUrl)}
 async function searchSelectedBookPages(){
   const sequence=++pageSearchSequence;const query=normalizeSearchText(document.querySelector('#page-search-input').value);const status=document.querySelector('#page-search-status');const results=document.querySelector('#page-search-results');results.innerHTML='';
   if(query.length<2){status.textContent='';return}
-  const book=currentBook;if(!bookHasPdf(book)){status.textContent='';return}
+  const book=currentBook;if(!bookHasPdf(book)||book?.sourceUrl){status.textContent='';return}
   status.textContent=tr('searching');
   try{
     const pages=await getPdfPagesText(book);if(sequence!==pageSearchSequence||currentBook?.id!==book.id)return;
@@ -251,13 +265,14 @@ function openPdfPage(pageNumber){
 }
 function openBook(id,pageNumber=1){
   const book=allBooks().find(item=>item.id===id);if(!book)return;currentBook=book;
-  pageSearchSequence++;clearTimeout(pageSearchTimer);document.querySelector('#page-search-input').value='';document.querySelector('#page-search-status').textContent='';document.querySelector('#page-search-results').innerHTML='';document.querySelector('#page-search').classList.toggle('hidden',!bookHasPdf(book));
+  pageSearchSequence++;clearTimeout(pageSearchTimer);document.querySelector('#page-search-input').value='';document.querySelector('#page-search-status').textContent='';document.querySelector('#page-search-results').innerHTML='';document.querySelector('#page-search').classList.toggle('hidden',!bookHasPdf(book)||Boolean(book.sourceUrl));
   releasePdfView();
   document.querySelector('.app-shell').classList.add('reading-mode');
   document.querySelector('#reader-title').textContent=localized(book,'title');
   document.querySelector('#reader-author').textContent=localized(book,'author');
   document.querySelector('#reader-file-status').textContent=tr(bookHasPdf(book)?'pdfBook':'sample');
   const description=document.querySelector('#reader-description');description.textContent=book.description||'';description.classList.toggle('hidden',!book.description);
+  const sourceLink=document.querySelector('#reader-source');sourceLink.href=book.sourceUrl?book.sourcePage||book.sourceUrl:'#';sourceLink.classList.toggle('hidden',!book.sourceUrl);
   const fileViewer=document.querySelector('#file-viewer');const readingLayout=document.querySelector('.reading-layout');
   if(bookHasPdf(book)){fileViewer.classList.remove('hidden');readingLayout.classList.add('hidden');loadPdfBook(book,pageNumber).catch(()=>{if(currentBook?.id===book.id){fileViewer.classList.add('hidden');readingLayout.classList.remove('hidden');showToast(tr('fileMissing'))}})}
   else{fileViewer.classList.add('hidden');readingLayout.classList.remove('hidden');document.querySelector('#translation-text').innerHTML=(book.translation||'').split('\n\n').map(p=>`<p>${escapeHTML(p)}</p>`).join('');document.querySelector('#arabic-text').innerHTML=(book.arabic||'').split('\n\n').map(p=>`<p>${escapeHTML(p)}</p>`).join('')}
@@ -265,7 +280,7 @@ function openBook(id,pageNumber=1){
   document.querySelector('#reader-view').classList.remove('hidden');
   history.replaceState(null,'','#read-'+encodeURIComponent(id));window.scrollTo({top:0,behavior:'smooth'});
 }
-function backToLibrary(){releasePdfView();document.querySelector('.app-shell').classList.remove('reading-mode');document.querySelector('#reader-view').classList.add('hidden');document.querySelector('#library-view').classList.remove('hidden');history.replaceState(null,'','#library');window.scrollTo({top:0,behavior:'smooth'})}
+function backToLibrary(){if(currentBook?.collectionId)activeCollectionId=currentBook.collectionId;releasePdfView();document.querySelector('.app-shell').classList.remove('reading-mode');document.querySelector('#reader-view').classList.add('hidden');document.querySelector('#library-view').classList.remove('hidden');renderBooks();history.replaceState(null,'','#library');window.scrollTo({top:0,behavior:'smooth'})}
 searchInput.addEventListener('input',renderBooks);
 document.querySelector('#page-search-input').addEventListener('input',()=>{clearTimeout(pageSearchTimer);pageSearchTimer=setTimeout(searchSelectedBookPages,250)});
 document.querySelector('#language-select').addEventListener('change',e=>applyLanguage(e.target.value));
@@ -289,13 +304,16 @@ document.querySelector('#add-form').addEventListener('submit',async e=>{
   e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);
   const selectedFile=form.elements.bookFile.files?.[0]||null;
   const selectedCover=form.elements.coverFile.files?.[0]||null;
+  const sourceUrl=String(data.get('sourceUrl')||'').trim();
+  if(!selectedFile&&!sourceUrl&&!editingBookId){form.elements.bookFile.setCustomValidity(tr('fileRequired'));form.reportValidity();return}
   if(selectedFile&&!selectedFile.name.toLowerCase().endsWith('.pdf')){form.elements.bookFile.setCustomValidity(tr('invalidPdf'));form.reportValidity();return}
   if(selectedCover&&!/\.(jpe?g|png|webp)$/i.test(selectedCover.name)){showToast(tr('invalidCover'));return}
   if(selectedCover&&selectedCover.size>5*1024*1024){showToast(tr('coverTooLarge'));return}
   const id=editingBookId||'added-'+Date.now();
   const original=editingBookId?allBooks().find(item=>item.id===editingBookId):null;
   if(sharedApiBase){
-    const payload=new FormData();payload.append('title',String(data.get('title')||'').trim());payload.append('category',String(data.get('category')||''));payload.append('arabicTitle',String(data.get('arabicTitle')||'').trim());payload.append('author',String(data.get('author')||'').trim());payload.append('description',String(data.get('description')||'').trim());
+    const payload=new FormData();['title','category','arabicTitle','author','description','sourceUrl','collectionTitle','collectionArabicTitle','collectionAuthor','collectionDescription','volumeNumber','sourcePage'].forEach(key=>payload.append(key,String(data.get(key)||'').trim()));
+    const groupTitle=String(data.get('collectionTitle')||'').trim();payload.append('collectionId',groupTitle?normalizeSearchText(groupTitle).replace(/\s+/g,'-'):'');
     if(selectedFile)payload.append('bookFile',selectedFile);if(selectedCover)payload.append('coverFile',selectedCover);
     const isEditing=Boolean(editingBookId);const url=isEditing?`${sharedApiBase}/api/books/${encodeURIComponent(id)}`:`${sharedApiBase}/api/books`;
     try{
@@ -307,7 +325,8 @@ document.querySelector('#add-form').addEventListener('submit',async e=>{
   if(selectedFile){try{await savePdfFile(id,selectedFile);pdfPageTextCache.delete(id)}catch{showToast(tr('fileMissing'));return}}
   const coverKey=selectedCover?`cover-${id}`:original?.coverKey||'';
   if(selectedCover){try{await savePdfFile(coverKey,selectedCover)}catch{showToast(tr('coverSaveFailed'));return}}
-  const book={id,title:String(data.get('title')||'').trim(),category:String(data.get('category')||'other'),arabicTitle:String(data.get('arabicTitle')||'').trim(),author:String(data.get('author')||'').trim(),description:String(data.get('description')||'').trim(),fileKey:selectedFile?id:original?.fileKey||'',fileUrl:selectedFile?'':original?.fileUrl||'',fileName:selectedFile?.name||original?.fileName||'',coverKey,coverFileName:selectedCover?.name||original?.coverFileName||'',translation:original?.translation||'',arabic:original?.arabic||'',_edited:true};
+  const groupTitle=String(data.get('collectionTitle')||'').trim();
+  const book={id,title:String(data.get('title')||'').trim(),category:String(data.get('category')||'other'),arabicTitle:String(data.get('arabicTitle')||'').trim(),author:String(data.get('author')||'').trim(),description:String(data.get('description')||'').trim(),sourceUrl,sourcePage:String(data.get('sourcePage')||'').trim(),collectionId:groupTitle?normalizeSearchText(groupTitle).replace(/\s+/g,'-'):'',collectionTitle:groupTitle,collectionArabicTitle:String(data.get('collectionArabicTitle')||'').trim(),collectionAuthor:String(data.get('collectionAuthor')||'').trim(),collectionDescription:String(data.get('collectionDescription')||'').trim(),volumeNumber:String(data.get('volumeNumber')||'').trim(),fileKey:selectedFile?id:original?.fileKey||'',fileUrl:selectedFile?'':original?.fileUrl||'',fileName:selectedFile?.name||original?.fileName||'',coverKey,coverFileName:selectedCover?.name||original?.coverFileName||'',translation:original?.translation||'',arabic:original?.arabic||'',_edited:true};
   if(!editingBookId)extraBooks=[book,...extraBooks];
   else if(extraBooks.some(item=>item.id===id))extraBooks=extraBooks.map(item=>item.id===id?book:item);
   else bookOverrides[id]=book;

@@ -38,7 +38,8 @@ function safeFileName(value){return typeof value==='string'&&path.basename(value
 function cleanMetadata(body){
   const clean=value=>String(value||'').trim();
   const category=clean(body.category);
-  return {title:clean(body.title).slice(0,90),arabicTitle:clean(body.arabicTitle).slice(0,120),author:clean(body.author).slice(0,90),category:bookCategories.has(category)?category:'other',description:clean(body.description).slice(0,1000)};
+  const safeHttps=value=>{try{const url=new URL(clean(value));return url.protocol==='https:'?url.toString():''}catch{return ''}};
+  return {title:clean(body.title).slice(0,90),arabicTitle:clean(body.arabicTitle).slice(0,120),author:clean(body.author).slice(0,90),category:bookCategories.has(category)?category:'other',description:clean(body.description).slice(0,1000),collectionId:clean(body.collectionId).slice(0,100),collectionTitle:clean(body.collectionTitle).slice(0,90),collectionArabicTitle:clean(body.collectionArabicTitle).slice(0,120),collectionAuthor:clean(body.collectionAuthor).slice(0,90),collectionDescription:clean(body.collectionDescription).slice(0,500),volumeNumber:clean(body.volumeNumber).slice(0,10),sourceUrl:safeHttps(body.sourceUrl),sourcePage:safeHttps(body.sourcePage)};
 }
 function fileAllowed(file,kind){
   const extension=path.extname(file.originalname||'').toLowerCase();
@@ -84,7 +85,7 @@ app.get('/api/books/:id/:kind(pdf|cover)',async(req,res)=>{
 app.post('/api/books',requireAdmin,receiveFiles,async(req,res)=>{
   try{
     const details=cleanMetadata(req.body);const pdf=req.files?.bookFile?.[0];const cover=req.files?.coverFile?.[0];
-    if(!details.title||!pdf){await cleanupTemp(req);return res.status(400).json({error:'Title and PDF are required'})}
+    if(!details.title||(!pdf&&!details.sourceUrl)){await cleanupTemp(req);return res.status(400).json({error:'Title and a PDF or HTTPS source are required'})}
     if(cover&&cover.size>5*1024*1024){await cleanupTemp(req);return res.status(413).json({error:'Cover exceeds 5 MB'})}
     const id=crypto.randomUUID();const pdfName=await saveUpload(pdf,id,'');const coverName=await saveUpload(cover,id,'-cover');
     const book={id,...details,pdfName,coverName,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
@@ -100,7 +101,7 @@ app.patch('/api/books/:id',requireAdmin,receiveFiles,async(req,res)=>{
     if(cover&&cover.size>5*1024*1024){await cleanupTemp(req);return res.status(413).json({error:'Cover exceeds 5 MB'})}
     const pdfName=pdf?await saveUpload(pdf,previous.id,''):previous.pdfName;
     const coverName=cover?await saveUpload(cover,previous.id,'-cover'):previous.coverName;
-    books[index]={...previous,...details,pdfName,coverName,updatedAt:new Date().toISOString()};await writeBooks(books);
+    books[index]={...previous,...details,pdfName,coverName,sourceUrl:pdf?'':(details.sourceUrl||previous.sourceUrl||''),updatedAt:new Date().toISOString()};await writeBooks(books);
     if(pdf&&previous.pdfName&&previous.pdfName!==pdfName)await removeUpload(previous.pdfName);
     if(cover&&previous.coverName&&previous.coverName!==coverName)await removeUpload(previous.coverName);
     res.json(publicBook(books[index]));
