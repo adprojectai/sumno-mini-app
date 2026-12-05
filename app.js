@@ -10,6 +10,11 @@ const themeKey='sumno-theme-v1';
 const languageKey='sumno-language-v1';
 const overridesKey='sumno-book-overrides-v1';
 const deletedKey='sumno-deleted-book-ids-v1';
+const sharedApiBase=(window.SUMNO_API_BASE||'').replace(/\/$/,'');
+let sharedBooks=[];
+let sharedAdminKey=sessionStorage.getItem('sumno-admin-key')||'';
+let sharedAdminVerified=false;
+let pendingAdminAction=null;
 let extraBooks=[];
 try{extraBooks=JSON.parse(localStorage.getItem(storageKey))||[]}catch{}
 let bookOverrides={};let deletedBookIds=[];
@@ -36,9 +41,9 @@ const searchLabels={
   ar:{search:'عنوان الكتاب أو المؤلف',searchPages:'ابحث في هذا الكتاب',searching:'جارٍ البحث في هذا الكتاب…',page:'صفحة',pagesFound:'عدد الصفحات المطابقة: {count}',noPageMatches:'لم يتم العثور على تطابق في هذا الكتاب.',searchUnavailable:'تعذر البحث في PDF. تحقق من اتصال الإنترنت.'}
 };
 const ui={
-  ru:{library:'Библиотека',tagline:'Арабский текст и русский перевод.',search:'Поиск книги',addBook:'Добавить книгу',books:'Книги',notFound:'Книг не найдено',back:'Библиотека',sample:'демо-фрагмент',pdfBook:'PDF-книга',russian:'Русский',arabic:'Арабский',title:'Название',arabicTitle:'Название на арабском',author:'Автор или составитель',description:'Описание книги',russianText:'Русский текст',arabicText:'Арабский текст',fileLabel:'Готовая двуязычная книга (PDF)',fileHelp:'Загрузите один PDF, где арабский текст и русский перевод уже есть рядом.',coverLabel:'Обложка книги (необязательно)',coverHelp:'JPG, PNG или WebP, до 5 МБ. При редактировании загрузите новую, чтобы заменить текущую.',rights:'У меня есть право публиковать этот файл или он доступен по открытой лицензии.',cancel:'Отмена',saveBook:'Сохранить книгу',saveChanges:'Сохранить изменения',editBook:'Изменить книгу',close:'Закрыть',interfaceLanguage:'Язык интерфейса',addDescription:'Добавьте готовый PDF и сведения о книге. Переводить текст не нужно.',editDescription:'Измените сведения о книге или замените PDF-файл.',titlePlaceholder:'Например, название книги',arabicTitlePlaceholder:'عنوان الكتاب',authorPlaceholder:'Имя автора',descriptionPlaceholder:'Краткое описание книги',russianPlaceholder:'Текст книги на русском',arabicPlaceholder:'النص العربي',fileRequired:'Выберите двуязычную PDF-книгу.',invalidPdf:'Можно загрузить только PDF-файл.',invalidCover:'Загрузите обложку в формате JPG, PNG или WebP.',coverTooLarge:'Размер обложки не должен превышать 5 МБ.',coverSaveFailed:'Не удалось сохранить обложку.',fileMissing:'Не удалось открыть сохранённый PDF.',themeToggle:'Переключить цветовую тему',edit:'Изменить',delete:'Удалить',deleteAll:'Удалить все',deleteConfirm:'Удалить книгу «{title}»?',deleteAllConfirm:'Удалить все книги из каталога? Это действие нельзя отменить.',deleted:'Книга удалена',allDeleted:'Все книги удалены',added:'Книга добавлена',updated:'Изменения сохранены'},
-  en:{library:'Library',tagline:'Arabic text and Russian translation.',search:'Search books',addBook:'Add a book',books:'Books',notFound:'No books found',back:'Library',sample:'sample text',pdfBook:'PDF book',russian:'Russian',arabic:'Arabic',title:'Title',arabicTitle:'Arabic title',author:'Author or editor',description:'Description',russianText:'Russian text',arabicText:'Arabic text',fileLabel:'Ready bilingual book (PDF)',fileHelp:'Upload one PDF that already has Arabic and Russian side by side.',coverLabel:'Book cover (optional)',coverHelp:'JPG, PNG or WebP, up to 5 MB. Upload a replacement while editing.',rights:'I have the right to publish this file, or it is available under an open license.',cancel:'Cancel',saveBook:'Save book',saveChanges:'Save changes',editBook:'Edit book',close:'Close',interfaceLanguage:'Interface language',addDescription:'Add the ready PDF and book details. No translation is needed.',editDescription:'Change book details or replace the PDF file.',titlePlaceholder:'Book title',arabicTitlePlaceholder:'Arabic book title',authorPlaceholder:'Author name',descriptionPlaceholder:'Short book description',russianPlaceholder:'Book text in Russian',arabicPlaceholder:'Arabic book text',fileRequired:'Choose a bilingual PDF book.',invalidPdf:'Only PDF files can be uploaded.',invalidCover:'Upload a JPG, PNG or WebP cover.',coverTooLarge:'The cover must be 5 MB or smaller.',coverSaveFailed:'Could not save the cover.',fileMissing:'Could not open the saved PDF.',themeToggle:'Switch color theme',edit:'Edit',delete:'Delete',deleteAll:'Delete all',deleteConfirm:'Delete “{title}”?',deleteAllConfirm:'Delete every book in the library? This cannot be undone.',deleted:'Book deleted',allDeleted:'All books deleted',added:'Book added',updated:'Changes saved'},
-  ar:{library:'المكتبة',tagline:'النص العربي والترجمة الروسية.',search:'ابحث عن كتاب',addBook:'إضافة كتاب',books:'الكتب',notFound:'لم يتم العثور على كتب',back:'المكتبة',sample:'نص تجريبي',pdfBook:'كتاب PDF',russian:'الروسية',arabic:'العربية',title:'العنوان',arabicTitle:'العنوان بالعربية',author:'المؤلف أو المحقق',description:'وصف الكتاب',russianText:'النص الروسي',arabicText:'النص العربي',fileLabel:'كتاب جاهز باللغتين (PDF)',fileHelp:'ارفع ملف PDF واحداً يحتوي على العربية والترجمة الروسية جنباً إلى جنب.',coverLabel:'غلاف الكتاب (اختياري)',coverHelp:'JPG أو PNG أو WebP، حتى 5 ميغابايت. ارفع غلافاً جديداً لاستبدال الحالي.',rights:'أملك حق نشر هذا الملف أو أنه متاح بترخيص مفتوح.',cancel:'إلغاء',saveBook:'حفظ الكتاب',saveChanges:'حفظ التغييرات',editBook:'تعديل الكتاب',close:'إغلاق',interfaceLanguage:'لغة الواجهة',addDescription:'أضف ملف PDF الجاهز ومعلومات الكتاب. لا حاجة إلى الترجمة.',editDescription:'عدّل معلومات الكتاب أو استبدل ملف PDF.',titlePlaceholder:'عنوان الكتاب',arabicTitlePlaceholder:'عنوان الكتاب بالعربية',authorPlaceholder:'اسم المؤلف',descriptionPlaceholder:'نبذة قصيرة عن الكتاب',russianPlaceholder:'نص الكتاب باللغة الروسية',arabicPlaceholder:'نص الكتاب باللغة العربية',fileRequired:'اختر كتاباً ثنائياً بصيغة PDF.',invalidPdf:'يمكن رفع ملفات PDF فقط.',invalidCover:'ارفع غلافاً بصيغة JPG أو PNG أو WebP.',coverTooLarge:'يجب ألا يتجاوز حجم الغلاف 5 ميغابايت.',coverSaveFailed:'تعذر حفظ الغلاف.',fileMissing:'تعذر فتح ملف PDF المحفوظ.',themeToggle:'تغيير المظهر',edit:'تعديل',delete:'حذف',deleteAll:'حذف الكل',deleteConfirm:'هل تريد حذف «{title}»؟',deleteAllConfirm:'هل تريد حذف جميع الكتب؟ لا يمكن التراجع عن هذا الإجراء.',deleted:'تم حذف الكتاب',allDeleted:'تم حذف جميع الكتب',added:'تمت إضافة الكتاب',updated:'تم حفظ التغييرات'}
+  ru:{library:'Библиотека',tagline:'Арабский текст и русский перевод.',search:'Поиск книги',addBook:'Добавить книгу',books:'Книги',notFound:'Книг не найдено',back:'Библиотека',sample:'демо-фрагмент',pdfBook:'PDF-книга',russian:'Русский',arabic:'Арабский',title:'Название',arabicTitle:'Название на арабском',author:'Автор или составитель',description:'Описание книги',russianText:'Русский текст',arabicText:'Арабский текст',fileLabel:'Готовая двуязычная книга (PDF)',fileHelp:'Загрузите один PDF, где арабский текст и русский перевод уже есть рядом.',coverLabel:'Обложка книги (необязательно)',coverHelp:'JPG, PNG или WebP, до 5 МБ. При редактировании загрузите новую, чтобы заменить текущую.',adminTitle:'Доступ владельца',adminDescription:'Введите код владельца, чтобы добавлять и изменять книги в общей библиотеке.',adminKey:'Код владельца',verifyOwner:'Продолжить',invalidAdminKey:'Код владельца не подошёл.',sharedLoadFailed:'Не удалось загрузить общую библиотеку.',sharedSaveFailed:'Не удалось сохранить изменения. Проверьте подключение.',rights:'У меня есть право публиковать этот файл или он доступен по открытой лицензии.',cancel:'Отмена',saveBook:'Сохранить книгу',saveChanges:'Сохранить изменения',editBook:'Изменить книгу',close:'Закрыть',interfaceLanguage:'Язык интерфейса',addDescription:'Добавьте готовый PDF и сведения о книге. Переводить текст не нужно.',editDescription:'Измените сведения о книге или замените PDF-файл.',titlePlaceholder:'Например, название книги',arabicTitlePlaceholder:'عنوان الكتاب',authorPlaceholder:'Имя автора',descriptionPlaceholder:'Краткое описание книги',russianPlaceholder:'Текст книги на русском',arabicPlaceholder:'النص العربي',fileRequired:'Выберите двуязычную PDF-книгу.',invalidPdf:'Можно загрузить только PDF-файл.',invalidCover:'Загрузите обложку в формате JPG, PNG или WebP.',coverTooLarge:'Размер обложки не должен превышать 5 МБ.',coverSaveFailed:'Не удалось сохранить обложку.',fileMissing:'Не удалось открыть сохранённый PDF.',themeToggle:'Переключить цветовую тему',edit:'Изменить',delete:'Удалить',deleteAll:'Удалить все',deleteConfirm:'Удалить книгу «{title}»?',deleteAllConfirm:'Удалить все книги из каталога? Это действие нельзя отменить.',deleted:'Книга удалена',allDeleted:'Все книги удалены',added:'Книга добавлена',updated:'Изменения сохранены'},
+  en:{library:'Library',tagline:'Arabic text and Russian translation.',search:'Search books',addBook:'Add a book',books:'Books',notFound:'No books found',back:'Library',sample:'sample text',pdfBook:'PDF book',russian:'Russian',arabic:'Arabic',title:'Title',arabicTitle:'Arabic title',author:'Author or editor',description:'Description',russianText:'Russian text',arabicText:'Arabic text',fileLabel:'Ready bilingual book (PDF)',fileHelp:'Upload one PDF that already has Arabic and Russian side by side.',coverLabel:'Book cover (optional)',coverHelp:'JPG, PNG or WebP, up to 5 MB. Upload a replacement while editing.',adminTitle:'Owner access',adminDescription:'Enter the owner code to add and edit books in the shared library.',adminKey:'Owner code',verifyOwner:'Continue',invalidAdminKey:'The owner code was not accepted.',sharedLoadFailed:'Could not load the shared library.',sharedSaveFailed:'Could not save changes. Check your connection.',rights:'I have the right to publish this file, or it is available under an open license.',cancel:'Cancel',saveBook:'Save book',saveChanges:'Save changes',editBook:'Edit book',close:'Close',interfaceLanguage:'Interface language',addDescription:'Add the ready PDF and book details. No translation is needed.',editDescription:'Change book details or replace the PDF file.',titlePlaceholder:'Book title',arabicTitlePlaceholder:'Arabic book title',authorPlaceholder:'Author name',descriptionPlaceholder:'Short book description',russianPlaceholder:'Book text in Russian',arabicPlaceholder:'Arabic book text',fileRequired:'Choose a bilingual PDF book.',invalidPdf:'Only PDF files are accepted.',invalidCover:'Upload a JPG, PNG or WebP cover.',coverTooLarge:'The cover must be 5 MB or smaller.',coverSaveFailed:'Could not save the cover.',fileMissing:'Could not open the saved PDF.',themeToggle:'Switch color theme',edit:'Edit',delete:'Delete',deleteAll:'Delete all',deleteConfirm:'Delete “{title}”?',deleteAllConfirm:'Delete every book in the library? This cannot be undone.',deleted:'Book deleted',allDeleted:'All books deleted',added:'Book added',updated:'Changes saved'},
+  ar:{library:'المكتبة',tagline:'النص العربي والترجمة الروسية.',search:'ابحث عن كتاب',addBook:'إضافة كتاب',books:'الكتب',notFound:'لم يتم العثور على كتب',back:'المكتبة',sample:'نص تجريبي',pdfBook:'كتاب PDF',russian:'الروسية',arabic:'العربية',title:'العنوان',arabicTitle:'العنوان بالعربية',author:'المؤلف أو المحقق',description:'وصف الكتاب',russianText:'النص الروسي',arabicText:'النص العربي',fileLabel:'كتاب جاهز باللغتين (PDF)',fileHelp:'ارفع ملف PDF واحداً يحتوي على العربية والترجمة الروسية جنباً إلى جنب.',coverLabel:'غلاف الكتاب (اختياري)',coverHelp:'JPG أو PNG أو WebP، حتى 5 ميغابايت. ارفع غلافاً جديداً لاستبدال الحالي.',adminTitle:'دخول المالك',adminDescription:'أدخل رمز المالك لإضافة الكتب وتعديلها في المكتبة المشتركة.',adminKey:'رمز المالك',verifyOwner:'متابعة',invalidAdminKey:'رمز المالك غير صحيح.',sharedLoadFailed:'تعذر تحميل المكتبة المشتركة.',sharedSaveFailed:'تعذر حفظ التغييرات. تحقق من الاتصال.',rights:'أملك حق نشر هذا الملف أو أنه متاح بترخيص مفتوح.',cancel:'إلغاء',saveBook:'حفظ الكتاب',saveChanges:'حفظ التغييرات',editBook:'تعديل الكتاب',close:'إغلاق',interfaceLanguage:'لغة الواجهة',addDescription:'أضف ملف PDF الجاهز ومعلومات الكتاب. لا حاجة إلى الترجمة.',editDescription:'عدّل معلومات الكتاب أو استبدل ملف PDF.',titlePlaceholder:'عنوان الكتاب',arabicTitlePlaceholder:'عنوان الكتاب بالعربية',authorPlaceholder:'اسم المؤلف',descriptionPlaceholder:'نبذة قصيرة عن الكتاب',russianPlaceholder:'نص الكتاب باللغة الروسية',arabicPlaceholder:'نص الكتاب باللغة العربية',fileRequired:'اختر كتاباً ثنائياً بصيغة PDF.',invalidPdf:'يمكن رفع ملفات PDF فقط.',invalidCover:'ارفع غلافاً بصيغة JPG أو PNG أو WebP.',coverTooLarge:'يجب ألا يتجاوز حجم الغلاف 5 ميغابايت.',coverSaveFailed:'تعذر حفظ الغلاف.',fileMissing:'تعذر فتح ملف PDF المحفوظ.',themeToggle:'تغيير المظهر',edit:'تعديل',delete:'حذف',deleteAll:'حذف الكل',deleteConfirm:'هل تريد حذف «{title}»؟',deleteAllConfirm:'هل تريد حذف جميع الكتب؟ لا يمكن التراجع عن هذا الإجراء.',deleted:'تم حذف الكتاب',allDeleted:'تم حذف جميع الكتب',added:'تمت إضافة الكتاب',updated:'تم حفظ التغييرات'}
 };
 const bookCopies={
   quran:{en:['The Quran','Arabic text and Russian translation'],ar:['القرآن الكريم','النص العربي والترجمة الروسية']},
@@ -46,7 +51,8 @@ const bookCopies={
   hisn:{en:['Fortress of the Muslim','Sa’id ibn Ali al-Qahtani'],ar:['حصن المسلم','سعيد بن علي القحطاني']},
   forty:{en:['Forty Hadith','Imam an-Nawawi'],ar:['الأربعون النووية','الإمام النووي']}
 };
-function allBooks(){return [...sampleBooks.filter(book=>!deletedBookIds.includes(book.id)).map(book=>({...book,...bookOverrides[book.id]})),...extraBooks]}
+function normalizeSharedBook(book){return {...book,_shared:true,fileName:book.pdfName||'',coverFileName:book.coverName||'',fileUrl:book.fileUrl?`${sharedApiBase}${book.fileUrl}`:'',coverUrl:book.coverUrl?`${sharedApiBase}${book.coverUrl}`:''}}
+function allBooks(){return sharedApiBase?[...sharedBooks]:[...sampleBooks.filter(book=>!deletedBookIds.includes(book.id)).map(book=>({...book,...bookOverrides[book.id]})),...extraBooks]}
 function tr(key){return searchLabels[currentLanguage]?.[key]||(ui[currentLanguage]||ui.ru)[key]||ui.ru[key]||key}
 function localized(book,field){if(book._edited)return book[field]||'';return bookCopies[book.id]?.[currentLanguage]?.[field==='title'?0:1]||book[field]||''}
 function escapeHTML(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -85,6 +91,38 @@ async function getPdfFile(book){
   if(book?.fileKey)return loadPdfFile(book.fileKey);
   return null;
 }
+async function getCoverFile(book){
+  if(book?.coverUrl){const response=await fetch(book.coverUrl);if(!response.ok)throw new Error('Cover file is unavailable');return response.blob()}
+  if(book?.coverKey)return loadPdfFile(book.coverKey);
+  return null;
+}
+async function fetchSharedBooks(){
+  if(!sharedApiBase)return;
+  try{
+    const response=await fetch(`${sharedApiBase}/api/books`);if(!response.ok)throw new Error('Library unavailable');
+    sharedBooks=(await response.json()).map(normalizeSharedBook);renderBooks();
+    if(sharedAdminKey)await verifyAdmin(sharedAdminKey,false);
+  }catch{showToast(tr('sharedLoadFailed'))}
+}
+async function verifyAdmin(key,showError=true){
+  try{
+    const response=await fetch(`${sharedApiBase}/api/admin/session`,{headers:{'X-Sumno-Admin-Key':key}});
+    if(!response.ok)throw new Error('Owner access denied');
+    sharedAdminKey=key;sharedAdminVerified=true;sessionStorage.setItem('sumno-admin-key',key);renderBooks();
+    const dialog=document.querySelector('#admin-dialog');if(dialog.open)dialog.close();
+    const action=pendingAdminAction;pendingAdminAction=null;if(action)action();return true;
+  }catch{sharedAdminKey='';sharedAdminVerified=false;sessionStorage.removeItem('sumno-admin-key');if(showError)showToast(tr('invalidAdminKey'));return false}
+}
+function requestAdminAccess(action){
+  if(!sharedApiBase||sharedAdminVerified){action();return}
+  pendingAdminAction=action;document.querySelector('#admin-key-input').value='';document.querySelector('#admin-dialog').showModal();document.querySelector('#admin-key-input').focus();
+}
+function updateAdminControls(){
+  if(!sharedApiBase)return;
+  document.querySelector('#add-book').classList.toggle('hidden',!sharedAdminVerified);
+  grid.querySelectorAll('[data-edit],[data-delete]').forEach(control=>control.classList.toggle('hidden',!sharedAdminVerified));
+  const deleteAll=document.querySelector('#delete-all');deleteAll.classList.toggle('hidden',!sharedAdminVerified);deleteAll.disabled=!sharedAdminVerified||allBooks().length===0;
+}
 function applyLanguage(language){
   currentLanguage=ui[language]?language:'ru';localStorage.setItem(languageKey,currentLanguage);document.documentElement.lang=currentLanguage;document.documentElement.dir=currentLanguage==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=tr(el.dataset.i18n));
@@ -98,9 +136,12 @@ function applyTheme(theme){
   const toggle=document.querySelector('#theme-toggle');toggle.textContent=next==='dark'?'☼':'◐';toggle.setAttribute('aria-label',tr('themeToggle'));toggle.title=tr('themeToggle');
   try{window.Telegram?.WebApp?.setHeaderColor(next==='dark'?'#000000':'#ffffff');window.Telegram?.WebApp?.setBackgroundColor(next==='dark'?'#000000':'#ffffff')}catch{}
 }
-function deleteBook(id){
+async function deleteBook(id){
   const book=allBooks().find(item=>item.id===id);if(!book)return;
   if(!window.confirm(tr('deleteConfirm').replace('{title}',localized(book,'title'))))return;
+  if(sharedApiBase){
+    try{const response=await fetch(`${sharedApiBase}/api/books/${encodeURIComponent(id)}`,{method:'DELETE',headers:{'X-Sumno-Admin-Key':sharedAdminKey}});if(!response.ok)throw new Error();sharedBooks=sharedBooks.filter(item=>item.id!==id);renderBooks();showToast(tr('deleted'))}catch{showToast(tr('sharedSaveFailed'))}return;
+  }
   if(book.fileKey){removePdfFile(book.fileKey);pdfPageTextCache.delete(book.fileKey)}
   if(book.coverKey)removePdfFile(book.coverKey);
   if(extraBooks.some(item=>item.id===id)){extraBooks=extraBooks.filter(item=>item.id!==id);localStorage.setItem(storageKey,JSON.stringify(extraBooks))}
@@ -108,9 +149,12 @@ function deleteBook(id){
   delete bookOverrides[id];localStorage.setItem(overridesKey,JSON.stringify(bookOverrides));
   if(currentBook?.id===id){currentBook=null;backToLibrary()}renderBooks();showToast(tr('deleted'));
 }
-function deleteAllBooks(){
+async function deleteAllBooks(){
   if(!allBooks().length)return;
   if(!window.confirm(tr('deleteAllConfirm')))return;
+  if(sharedApiBase){
+    try{const response=await fetch(`${sharedApiBase}/api/books`,{method:'DELETE',headers:{'X-Sumno-Admin-Key':sharedAdminKey}});if(!response.ok)throw new Error();sharedBooks=[];renderBooks();showToast(tr('allDeleted'))}catch{showToast(tr('sharedSaveFailed'))}return;
+  }
   extraBooks=[];bookOverrides={};deletedBookIds=sampleBooks.map(book=>book.id);
   localStorage.setItem(storageKey,JSON.stringify(extraBooks));localStorage.setItem(overridesKey,JSON.stringify(bookOverrides));localStorage.setItem(deletedKey,JSON.stringify(deletedBookIds));
   clearPdfFiles();pdfPageTextCache.clear();releasePdfView();
@@ -150,13 +194,15 @@ function renderBooks(){
 function drawBookCards(books){
   coverLoadSequence++;coverObjectUrls.forEach(url=>URL.revokeObjectURL(url));coverObjectUrls=[];
   grid.innerHTML=books.map(book=>`<article class="book-card"><div class="book-cover" data-open="${escapeHTML(book.id)}" role="button" tabindex="0" aria-label="${escapeHTML(localized(book,'title'))}"><img class="book-cover-image hidden" alt="${escapeHTML(localized(book,'title'))}" /><span class="cover-brand">SUMNO</span><span class="cover-arabic" dir="rtl">${escapeHTML(book.arabicTitle||'')}</span><span class="cover-title">${escapeHTML(localized(book,'title'))}</span><span class="cover-author">${escapeHTML(localized(book,'author'))}</span></div><div class="card-body"><h3 class="card-title">${escapeHTML(localized(book,'title'))}</h3><p class="card-author">${escapeHTML(localized(book,'author'))}</p>${book.description?`<p class="card-description">${escapeHTML(book.description)}</p>`:''}<div class="card-footer"><button type="button" class="manage-book" data-edit="${escapeHTML(book.id)}" aria-label="${escapeHTML(tr('edit'))}" title="${escapeHTML(tr('edit'))}">${escapeHTML(tr('edit'))}</button><button type="button" class="delete-book" data-delete="${escapeHTML(book.id)}" aria-label="${escapeHTML(tr('delete'))}" title="${escapeHTML(tr('delete'))}">×</button></div></div></article>`).join('');
-  const sequence=coverLoadSequence;grid.querySelectorAll('.book-cover').forEach(async cover=>{const book=books.find(item=>item.id===cover.dataset.open);if(!book?.coverKey)return;try{const file=await loadPdfFile(book.coverKey);if(!file||sequence!==coverLoadSequence)return;const url=URL.createObjectURL(file);coverObjectUrls.push(url);const image=cover.querySelector('.book-cover-image');image.src=url;image.classList.remove('hidden');cover.classList.add('has-cover')}catch{}});
+  const sequence=coverLoadSequence;grid.querySelectorAll('.book-cover').forEach(async cover=>{const book=books.find(item=>item.id===cover.dataset.open);if(!bookHasCover(book))return;try{const file=await getCoverFile(book);if(!file||sequence!==coverLoadSequence)return;const url=URL.createObjectURL(file);coverObjectUrls.push(url);const image=cover.querySelector('.book-cover-image');image.src=url;image.classList.remove('hidden');cover.classList.add('has-cover')}catch{}});
   document.querySelector('#empty-state').classList.toggle('hidden',books.length>0);
   document.querySelector('#delete-all').disabled=books.length===0;
   grid.querySelectorAll('[data-open]').forEach(cover=>{cover.addEventListener('click',()=>openBook(cover.dataset.open));cover.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openBook(cover.dataset.open)}})});
   grid.querySelectorAll('[data-edit]').forEach(button=>button.addEventListener('click',()=>editBook(button.dataset.edit)));
   grid.querySelectorAll('[data-delete]').forEach(button=>button.addEventListener('click',e=>{e.stopPropagation();deleteBook(button.dataset.delete)}));
+  updateAdminControls();
 }
+function bookHasCover(book){return Boolean(book?.coverKey||book?.coverUrl)}
 async function searchSelectedBookPages(){
   const sequence=++pageSearchSequence;const query=normalizeSearchText(document.querySelector('#page-search-input').value);const status=document.querySelector('#page-search-status');const results=document.querySelector('#page-search-results');results.innerHTML='';
   if(query.length<2){status.textContent='';return}
@@ -199,8 +245,15 @@ document.querySelector('#language-select').addEventListener('change',e=>applyLan
 document.querySelector('#theme-toggle').addEventListener('click',()=>applyTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
 document.querySelector('#brand-home').addEventListener('click',e=>{e.preventDefault();backToLibrary()});
 document.querySelector('#back-to-library').addEventListener('click',backToLibrary);
-document.querySelector('#add-book').addEventListener('click',()=>openBookForm());
+document.querySelector('#add-book').addEventListener('click',()=>requestAdminAccess(openBookForm));
 document.querySelector('#delete-all').addEventListener('click',deleteAllBooks);
+document.querySelector('#admin-key-form').addEventListener('submit',async e=>{
+  e.preventDefault();const key=document.querySelector('#admin-key-input').value.trim();if(!key)return;
+  const submit=document.querySelector('#admin-submit');submit.disabled=true;await verifyAdmin(key);submit.disabled=false;
+});
+function cancelAdminAccess(){pendingAdminAction=null;document.querySelector('#admin-dialog').close()}
+document.querySelector('#admin-cancel').addEventListener('click',cancelAdminAccess);
+document.querySelector('#admin-cancel-action').addEventListener('click',cancelAdminAccess);
 document.querySelector('[name="bookFile"]').addEventListener('change',e=>{const input=e.currentTarget;input.setCustomValidity('');document.querySelector('#selected-file-name').textContent=input.files[0]?.name||''});
 document.querySelector('[name="coverFile"]').addEventListener('change',e=>{document.querySelector('#selected-cover-name').textContent=e.currentTarget.files[0]?.name||''});
 document.querySelector('#add-form').addEventListener('submit',async e=>{
@@ -214,6 +267,16 @@ document.querySelector('#add-form').addEventListener('submit',async e=>{
   if(selectedCover&&selectedCover.size>5*1024*1024){showToast(tr('coverTooLarge'));return}
   const id=editingBookId||'added-'+Date.now();
   const original=editingBookId?allBooks().find(item=>item.id===editingBookId):null;
+  if(sharedApiBase){
+    const payload=new FormData();payload.append('title',String(data.get('title')||'').trim());payload.append('arabicTitle',String(data.get('arabicTitle')||'').trim());payload.append('author',String(data.get('author')||'').trim());payload.append('description',String(data.get('description')||'').trim());
+    if(selectedFile)payload.append('bookFile',selectedFile);if(selectedCover)payload.append('coverFile',selectedCover);
+    const isEditing=Boolean(editingBookId);const url=isEditing?`${sharedApiBase}/api/books/${encodeURIComponent(id)}`:`${sharedApiBase}/api/books`;
+    try{
+      const response=await fetch(url,{method:isEditing?'PATCH':'POST',headers:{'X-Sumno-Admin-Key':sharedAdminKey},body:payload});if(!response.ok)throw new Error();
+      const saved=normalizeSharedBook(await response.json());sharedBooks=isEditing?sharedBooks.map(book=>book.id===saved.id?saved:book):[saved,...sharedBooks];
+      editingBookId=null;form.reset();document.querySelector('#add-dialog').close();searchInput.value='';renderBooks();showToast(tr(isEditing?'updated':'added'));
+    }catch{showToast(tr('sharedSaveFailed'))}return;
+  }
   if(selectedFile){try{await savePdfFile(id,selectedFile);pdfPageTextCache.delete(id)}catch{showToast(tr('fileMissing'));return}}
   const coverKey=selectedCover?`cover-${id}`:original?.coverKey||'';
   if(selectedCover){try{await savePdfFile(coverKey,selectedCover)}catch{showToast(tr('coverSaveFailed'));return}}
@@ -227,4 +290,5 @@ document.querySelector('#add-form').addEventListener('submit',async e=>{
 if(window.Telegram?.WebApp){const webapp=window.Telegram.WebApp;webapp.ready();webapp.expand();}
 applyLanguage(currentLanguage);applyTheme(localStorage.getItem(themeKey)||'dark');
 renderBooks();
+if(sharedApiBase)fetchSharedBooks().then(()=>{if(new URLSearchParams(location.search).get('admin')==='1'&&!sharedAdminVerified)requestAdminAccess(()=>{})});
 if(location.hash.startsWith('#read-'))openBook(decodeURIComponent(location.hash.slice(6)));

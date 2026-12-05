@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="./styles-minimal.css" />
     <link rel="stylesheet" href="./styles-controls.css" />
     <script src="https://telegram.org/js/telegram-web-app.js?65"></script>
+    <script>window.SUMNO_API_BASE = "";</script>
   </head>
   <body>
     <div class="app-shell">
@@ -100,6 +101,15 @@
         <label class="file-field"><span data-i18n="coverLabel">Обложка книги (необязательно)</span><input name="coverFile" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" /><small data-i18n="coverHelp">JPG, PNG или WebP, до 5 МБ. При редактировании загрузите новую, чтобы заменить текущую.</small><span id="selected-cover-name" class="selected-file-name"></span></label>
         <label class="rights-check"><input type="checkbox" name="rights" required /> <span data-i18n="rights">У меня есть право публиковать эти тексты или они доступны по открытой лицензии.</span></label>
         <div class="dialog-actions"><button class="cancel-button" value="cancel" formnovalidate data-i18n="cancel">Отмена</button><button class="submit-button" id="form-submit" value="default" data-i18n="saveBook">Сохранить книгу</button></div>
+      </form>
+    </dialog>
+
+    <dialog id="admin-dialog" class="add-dialog">
+      <form id="admin-key-form">
+        <div class="dialog-top"><div><h2 data-i18n="adminTitle">Доступ владельца</h2></div><button class="dialog-close" id="admin-cancel" type="button" aria-label="Закрыть" data-i18n-aria="close">×</button></div>
+        <p class="dialog-copy" data-i18n="adminDescription">Введите код владельца, чтобы добавлять и изменять книги в общей библиотеке.</p>
+        <label><span data-i18n="adminKey">Код владельца</span><input id="admin-key-input" type="password" required autocomplete="current-password" data-i18n-placeholder="adminKey" /></label>
+        <div class="dialog-actions"><button class="cancel-button" id="admin-cancel-action" type="button" data-i18n="cancel">Отмена</button><button class="submit-button" id="admin-submit" type="submit" data-i18n="verifyOwner">Продолжить</button></div>
       </form>
     </dialog>
 
