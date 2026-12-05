@@ -47,6 +47,7 @@
             </label>
             <button class="add-button" id="add-book"><span>＋</span> <span data-i18n="addBook">Добавить книгу</span></button>
           </div>
+          <nav class="category-filters" id="category-filters" aria-label="Разделы библиотеки"></nav>
           <div class="list-heading-row"><div class="list-heading" data-i18n="books">Книги</div><button class="delete-all" id="delete-all" type="button" data-i18n="deleteAll">Удалить все</button></div>
           <div class="book-grid" id="book-grid"></div>
           <div class="empty-state hidden" id="empty-state">
@@ -93,6 +94,7 @@
       <form method="dialog" id="add-form">
         <div class="dialog-top"><div><h2 id="dialog-title" data-i18n="addBook">Добавить книгу</h2></div><button class="dialog-close" value="cancel" formnovalidate aria-label="Закрыть" data-i18n-aria="close">×</button></div>
         <p class="dialog-copy" id="dialog-description" data-i18n="addDescription">Добавьте книгу на арабском и её русский перевод.</p>
+        <label><span id="category-field-label">Раздел книги</span><select id="book-category" name="category" required></select></label>
         <label><span data-i18n="title">Название</span><input name="title" required maxlength="90" placeholder="Например, название книги" data-i18n-placeholder="titlePlaceholder" /></label>
         <label><span data-i18n="arabicTitle">Название на арабском</span><input name="arabicTitle" maxlength="120" dir="rtl" placeholder="عنوان الكتاب" data-i18n-placeholder="arabicTitlePlaceholder" /></label>
         <label><span data-i18n="author">Автор или составитель</span><input name="author" maxlength="90" placeholder="Имя автора" data-i18n-placeholder="authorPlaceholder" /></label>

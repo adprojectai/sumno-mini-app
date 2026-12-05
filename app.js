@@ -1,9 +1,22 @@
 const sampleBooks=[
-  {id:'fikh-ibn-abbas',title:'Фикх Ибн Аббаса — том первый',arabicTitle:'فقه ابن عباس',author:'Ибн Аббас',description:'Двуязычная книга в оригинальном PDF.',fileUrl:'./books/fikh-ibn-abbas.pdf',fileName:'Фикх.pdf'},
+  {id:'fikh-ibn-abbas',title:'Фикх Ибн Аббаса — том первый',arabicTitle:'فقه ابن عباس',author:'Ибн Аббас',category:'fiqh',description:'Двуязычная книга в оригинальном PDF.',fileUrl:'./books/fikh-ibn-abbas.pdf',fileName:'Фикх.pdf'},
   {id:'quran',title:'Коран',arabicTitle:'القرآن الكريم',author:'Арабский текст и русский перевод',description:'Демонстрационный образец чтения.',translation:'Во имя Аллаха, Милостивого, Милосердного.\n\nХвала Аллаху, Господу миров, Милостивому, Милосердному, Властителю Дня воздаяния.\n\nТебе одному мы поклоняемся и Тебя одного просим о помощи.\n\nВеди нас прямым путём — путём тех, кого Ты облагодетельствовал, не тех, на кого пал гнев, и не заблудших.',arabic:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\n\nالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۞ الرَّحْمَٰنِ الرَّحِيمِ ۞ مَالِكِ يَوْمِ الدِّينِ\n\nإِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ\n\nاهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۞ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ'},
   {id:'riyad',title:'Сады праведных',arabicTitle:'رياض الصالحين',author:'Имам ан-Навави',description:'Демонстрационный образец чтения.',translation:'Здесь будет текст книги на русском языке. В готовом приложении он будет показан рядом с арабским оригиналом.',arabic:'يُضَافُ النَّصُّ الْكَامِلُ لِلْكِتَابِ بَعْدَ تَجْهِيزِ النُّسْخَةِ وَالتَّحَقُّقِ مِنْ حُقُوقِ النَّشْرِ.'},
   {id:'hisn',title:'Крепость мусульманина',arabicTitle:'حصن المسلم',author:'Саид ибн Али аль-Кахтани',description:'Демонстрационный образец чтения.',translation:'Здесь будет русский перевод дуа и азкаров из книги.',arabic:'بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ'},
   {id:'forty',title:'Сорок хадисов',arabicTitle:'الأربعون النووية',author:'Имам ан-Навави',description:'Демонстрационный образец чтения.',translation:'Здесь будет русский перевод хадисов из книги.',arabic:'نَمُوذَجٌ تَجْرِيبِيٌّ لِتَصْمِيمِ صَفْحَةِ الْقِرَاءَةِ'}
+];
+const categoryItems=[
+  {id:'aqidah',ru:'Акида',en:'Aqidah',ar:'العقيدة'},
+  {id:'quran',ru:'Коран и тафсир',en:'Quran and Tafsir',ar:'القرآن والتفسير'},
+  {id:'hadith',ru:'Хадисы и сунна',en:'Hadith and Sunnah',ar:'الحديث والسنة'},
+  {id:'fiqh',ru:'Фикх',en:'Fiqh',ar:'الفقه'},
+  {id:'worship',ru:'Поклонение',en:'Worship',ar:'العبادات'},
+  {id:'seerah',ru:'Сира и история',en:'Seerah and History',ar:'السيرة والتاريخ'},
+  {id:'dua',ru:'Дуа и азкары',en:'Dua and Adhkar',ar:'الدعاء والأذكار'},
+  {id:'akhlaq',ru:'Нравственность',en:'Character',ar:'الأخلاق'},
+  {id:'family',ru:'Семья и женщины',en:'Family and Women',ar:'الأسرة والمرأة'},
+  {id:'children',ru:'Детям',en:'For Children',ar:'للأطفال'},
+  {id:'other',ru:'Другие книги',en:'Other Books',ar:'كتب أخرى'}
 ];
 const storageKey='sumno-user-books-v1';
 const themeKey='sumno-theme-v1';
@@ -25,6 +38,7 @@ const searchInput=document.querySelector('#search-input');
 const toast=document.querySelector('#toast');
 let currentBook=null;
 let currentLanguage=localStorage.getItem(languageKey)||'ru';
+let selectedCategory='all';
 let editingBookId=null;
 let pdfLoadSequence=0;
 let activePdfUrl=null;
@@ -51,9 +65,11 @@ const bookCopies={
   hisn:{en:['Fortress of the Muslim','Sa’id ibn Ali al-Qahtani'],ar:['حصن المسلم','سعيد بن علي القحطاني']},
   forty:{en:['Forty Hadith','Imam an-Nawawi'],ar:['الأربعون النووية','الإمام النووي']}
 };
-function normalizeSharedBook(book){return {...book,_shared:true,fileName:book.pdfName||'',coverFileName:book.coverName||'',fileUrl:book.fileUrl?`${sharedApiBase}${book.fileUrl}`:'',coverUrl:book.coverUrl?`${sharedApiBase}${book.coverUrl}`:''}}
+function normalizeSharedBook(book){return {...book,category:categoryItems.some(item=>item.id===book.category)?book.category:'other',_shared:true,fileName:book.pdfName||'',coverFileName:book.coverName||'',fileUrl:book.fileUrl?`${sharedApiBase}${book.fileUrl}`:'',coverUrl:book.coverUrl?`${sharedApiBase}${book.coverUrl}`:''}}
 function allBooks(){return sharedApiBase?[...sharedBooks]:[...sampleBooks.filter(book=>!deletedBookIds.includes(book.id)).map(book=>({...book,...bookOverrides[book.id]})),...extraBooks]}
 function tr(key){return searchLabels[currentLanguage]?.[key]||(ui[currentLanguage]||ui.ru)[key]||ui.ru[key]||key}
+function categoryLabel(id){if(id==='all')return ({ru:'Все книги',en:'All books',ar:'كل الكتب'})[currentLanguage];return categoryItems.find(item=>item.id===id)?.[currentLanguage]||categoryItems.at(-1)[currentLanguage]}
+function populateCategorySelect(){const select=document.querySelector('#book-category');if(!select)return;const selected=select.value;select.innerHTML=`<option value="">${({ru:'Выберите раздел',en:'Choose a section',ar:'اختر قسماً'})[currentLanguage]}</option>`+categoryItems.map(item=>`<option value="${item.id}">${item[currentLanguage]}</option>`).join('');if(categoryItems.some(item=>item.id===selected))select.value=selected}
 function localized(book,field){if(book._edited)return book[field]||'';return bookCopies[book.id]?.[currentLanguage]?.[field==='title'?0:1]||book[field]||''}
 function escapeHTML(value=''){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showToast(message){toast.textContent=message;toast.classList.remove('hidden');clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.add('hidden'),2200)}
@@ -123,11 +139,19 @@ function updateAdminControls(){
   grid.querySelectorAll('[data-edit],[data-delete]').forEach(control=>control.classList.toggle('hidden',!sharedAdminVerified));
   const deleteAll=document.querySelector('#delete-all');deleteAll.classList.toggle('hidden',!sharedAdminVerified);deleteAll.disabled=!sharedAdminVerified||allBooks().length===0;
 }
+function renderCategoryFilters(){
+  const nav=document.querySelector('#category-filters');
+  const items=[{id:'all'},...categoryItems];
+  nav.setAttribute('aria-label',({ru:'Разделы библиотеки',en:'Library sections',ar:'أقسام المكتبة'})[currentLanguage]);
+  nav.innerHTML=items.map(item=>`<button type="button" class="category-chip${item.id===selectedCategory?' active':''}" data-category="${item.id}" aria-pressed="${item.id===selectedCategory}">${escapeHTML(categoryLabel(item.id))}</button>`).join('');
+  nav.querySelectorAll('[data-category]').forEach(button=>button.addEventListener('click',()=>{selectedCategory=button.dataset.category;renderBooks()}));
+}
 function applyLanguage(language){
   currentLanguage=ui[language]?language:'ru';localStorage.setItem(languageKey,currentLanguage);document.documentElement.lang=currentLanguage;document.documentElement.dir=currentLanguage==='ar'?'rtl':'ltr';
   document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=tr(el.dataset.i18n));
   document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>el.placeholder=tr(el.dataset.i18nPlaceholder));
   document.querySelectorAll('[data-i18n-aria]').forEach(el=>el.setAttribute('aria-label',tr(el.dataset.i18nAria)));
+  document.querySelector('#category-field-label').textContent=({ru:'Раздел книги',en:'Book section',ar:'قسم الكتاب'})[currentLanguage];populateCategorySelect();
   const themeToggle=document.querySelector('#theme-toggle');themeToggle.setAttribute('aria-label',tr('themeToggle'));themeToggle.title=tr('themeToggle');
   document.querySelector('#language-select').value=currentLanguage;renderBooks();if(currentBook)openBook(currentBook.id);
 }
@@ -163,7 +187,7 @@ async function deleteAllBooks(){
 function openBookForm(book=null){
   const form=document.querySelector('#add-form');form.reset();editingBookId=book?.id||null;
   form.elements.bookFile.required=!book;form.elements.bookFile.setCustomValidity(book?'':tr('fileRequired'));
-  form.elements.title.value=book?.title||'';form.elements.arabicTitle.value=book?.arabicTitle||'';form.elements.author.value=book?.author||'';form.elements.description.value=book?.description||'';
+  form.elements.title.value=book?.title||'';form.elements.category.value=book?.category||'';form.elements.arabicTitle.value=book?.arabicTitle||'';form.elements.author.value=book?.author||'';form.elements.description.value=book?.description||'';
   document.querySelector('#selected-file-name').textContent=book?.fileName?`${currentLanguage==='en'?'Current file':currentLanguage==='ar'?'الملف الحالي':'Текущий файл'}: ${book.fileName}`:'';
   document.querySelector('#selected-cover-name').textContent=book?.coverFileName?`${currentLanguage==='en'?'Current cover':currentLanguage==='ar'?'الغلاف الحالي':'Текущая обложка'}: ${book.coverFileName}`:'';
   document.querySelector('#dialog-title').textContent=tr(editingBookId?'editBook':'addBook');
@@ -188,12 +212,15 @@ async function getPdfPagesText(book){
 }
 function renderBooks(){
   const query=normalizeSearchText(searchInput.value);
-  const books=allBooks().filter(book=>!query||normalizeSearchText([book.title,book.arabicTitle,book.author,localized(book,'title'),localized(book,'author')].join(' ')).includes(query));
+  renderCategoryFilters();
+  const selectedBooks=allBooks().filter(book=>selectedCategory==='all'||(book.category||'other')===selectedCategory);
+  const books=selectedBooks.filter(book=>!query||normalizeSearchText([book.title,book.arabicTitle,book.author,localized(book,'title'),localized(book,'author')].join(' ')).includes(query));
+  document.querySelector('.list-heading').textContent=categoryLabel(selectedCategory);
   drawBookCards(books);
 }
 function drawBookCards(books){
   coverLoadSequence++;coverObjectUrls.forEach(url=>URL.revokeObjectURL(url));coverObjectUrls=[];
-  grid.innerHTML=books.map(book=>`<article class="book-card"><div class="book-cover" data-open="${escapeHTML(book.id)}" role="button" tabindex="0" aria-label="${escapeHTML(localized(book,'title'))}"><img class="book-cover-image hidden" alt="${escapeHTML(localized(book,'title'))}" /><span class="cover-brand">SUMNO</span><span class="cover-arabic" dir="rtl">${escapeHTML(book.arabicTitle||'')}</span><span class="cover-title">${escapeHTML(localized(book,'title'))}</span><span class="cover-author">${escapeHTML(localized(book,'author'))}</span></div><div class="card-body"><h3 class="card-title">${escapeHTML(localized(book,'title'))}</h3><p class="card-author">${escapeHTML(localized(book,'author'))}</p>${book.description?`<p class="card-description">${escapeHTML(book.description)}</p>`:''}<div class="card-footer"><button type="button" class="manage-book" data-edit="${escapeHTML(book.id)}" aria-label="${escapeHTML(tr('edit'))}" title="${escapeHTML(tr('edit'))}">${escapeHTML(tr('edit'))}</button><button type="button" class="delete-book" data-delete="${escapeHTML(book.id)}" aria-label="${escapeHTML(tr('delete'))}" title="${escapeHTML(tr('delete'))}">×</button></div></div></article>`).join('');
+  grid.innerHTML=books.map(book=>`<article class="book-card"><div class="book-cover" data-open="${escapeHTML(book.id)}" role="button" tabindex="0" aria-label="${escapeHTML(localized(book,'title'))}"><img class="book-cover-image hidden" alt="${escapeHTML(localized(book,'title'))}" /><span class="cover-brand">SUMNO</span><span class="cover-arabic" dir="rtl">${escapeHTML(book.arabicTitle||'')}</span><span class="cover-title">${escapeHTML(localized(book,'title'))}</span><span class="cover-author">${escapeHTML(localized(book,'author'))}</span></div><div class="card-body"><p class="card-category">${escapeHTML(categoryLabel(book.category||'other'))}</p><h3 class="card-title">${escapeHTML(localized(book,'title'))}</h3><p class="card-author">${escapeHTML(localized(book,'author'))}</p>${book.description?`<p class="card-description">${escapeHTML(book.description)}</p>`:''}<div class="card-footer"><button type="button" class="manage-book" data-edit="${escapeHTML(book.id)}" aria-label="${escapeHTML(tr('edit'))}" title="${escapeHTML(tr('edit'))}">${escapeHTML(tr('edit'))}</button><button type="button" class="delete-book" data-delete="${escapeHTML(book.id)}" aria-label="${escapeHTML(tr('delete'))}" title="${escapeHTML(tr('delete'))}">×</button></div></div></article>`).join('');
   const sequence=coverLoadSequence;grid.querySelectorAll('.book-cover').forEach(async cover=>{const book=books.find(item=>item.id===cover.dataset.open);if(!bookHasCover(book))return;try{const file=await getCoverFile(book);if(!file||sequence!==coverLoadSequence)return;const url=URL.createObjectURL(file);coverObjectUrls.push(url);const image=cover.querySelector('.book-cover-image');image.src=url;image.classList.remove('hidden');cover.classList.add('has-cover')}catch{}});
   document.querySelector('#empty-state').classList.toggle('hidden',books.length>0);
   document.querySelector('#delete-all').disabled=books.length===0;
@@ -268,7 +295,7 @@ document.querySelector('#add-form').addEventListener('submit',async e=>{
   const id=editingBookId||'added-'+Date.now();
   const original=editingBookId?allBooks().find(item=>item.id===editingBookId):null;
   if(sharedApiBase){
-    const payload=new FormData();payload.append('title',String(data.get('title')||'').trim());payload.append('arabicTitle',String(data.get('arabicTitle')||'').trim());payload.append('author',String(data.get('author')||'').trim());payload.append('description',String(data.get('description')||'').trim());
+    const payload=new FormData();payload.append('title',String(data.get('title')||'').trim());payload.append('category',String(data.get('category')||''));payload.append('arabicTitle',String(data.get('arabicTitle')||'').trim());payload.append('author',String(data.get('author')||'').trim());payload.append('description',String(data.get('description')||'').trim());
     if(selectedFile)payload.append('bookFile',selectedFile);if(selectedCover)payload.append('coverFile',selectedCover);
     const isEditing=Boolean(editingBookId);const url=isEditing?`${sharedApiBase}/api/books/${encodeURIComponent(id)}`:`${sharedApiBase}/api/books`;
     try{
@@ -280,7 +307,7 @@ document.querySelector('#add-form').addEventListener('submit',async e=>{
   if(selectedFile){try{await savePdfFile(id,selectedFile);pdfPageTextCache.delete(id)}catch{showToast(tr('fileMissing'));return}}
   const coverKey=selectedCover?`cover-${id}`:original?.coverKey||'';
   if(selectedCover){try{await savePdfFile(coverKey,selectedCover)}catch{showToast(tr('coverSaveFailed'));return}}
-  const book={id,title:String(data.get('title')||'').trim(),arabicTitle:String(data.get('arabicTitle')||'').trim(),author:String(data.get('author')||'').trim(),description:String(data.get('description')||'').trim(),fileKey:selectedFile?id:original?.fileKey||'',fileUrl:selectedFile?'':original?.fileUrl||'',fileName:selectedFile?.name||original?.fileName||'',coverKey,coverFileName:selectedCover?.name||original?.coverFileName||'',translation:original?.translation||'',arabic:original?.arabic||'',_edited:true};
+  const book={id,title:String(data.get('title')||'').trim(),category:String(data.get('category')||'other'),arabicTitle:String(data.get('arabicTitle')||'').trim(),author:String(data.get('author')||'').trim(),description:String(data.get('description')||'').trim(),fileKey:selectedFile?id:original?.fileKey||'',fileUrl:selectedFile?'':original?.fileUrl||'',fileName:selectedFile?.name||original?.fileName||'',coverKey,coverFileName:selectedCover?.name||original?.coverFileName||'',translation:original?.translation||'',arabic:original?.arabic||'',_edited:true};
   if(!editingBookId)extraBooks=[book,...extraBooks];
   else if(extraBooks.some(item=>item.id===id))extraBooks=extraBooks.map(item=>item.id===id?book:item);
   else bookOverrides[id]=book;

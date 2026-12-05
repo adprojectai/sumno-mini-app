@@ -27,3 +27,14 @@ html[data-theme=light] .book-card{background:#fff;border-color:#ddd}html[data-th
 .page-hit:hover{background:#fff;color:#000}
 html[data-theme=light] .page-hit{border-color:#ccc;color:#222}
 html[data-theme=light] .page-hit:hover{background:#000;color:#fff}
+.category-filters{display:flex;gap:7px;overflow-x:auto;padding:16px 0 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.category-filters::-webkit-scrollbar{display:none}
+.category-chip{flex:none;padding:7px 11px;border:1px solid #333;border-radius:999px;background:transparent;color:#aaa;font-size:10px;white-space:nowrap;transition:background-color .18s,color .18s,border-color .18s}
+.category-chip:hover{border-color:#888;color:#fff}
+.category-chip.active{border-color:#fff;background:#fff;color:#000}
+.card-category{grid-column:1/-1;grid-row:1;margin:0 0 3px;color:#888;font-size:9px;line-height:1.4;direction:ltr;text-align:left}
+html[data-theme=light] .category-chip{border-color:#ddd;color:#555}
+html[data-theme=light] .category-chip:hover{border-color:#777;color:#111}
+html[data-theme=light] .category-chip.active{border-color:#111;background:#111;color:#fff}
+html[data-theme=light] .card-category{color:#777}
+@media(prefers-reduced-motion:reduce){.category-chip{transition:none}}

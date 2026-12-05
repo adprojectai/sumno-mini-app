@@ -14,7 +14,8 @@ const app=express();
 const port=Number(process.env.PORT)||3000;
 const adminKey=process.env.SUMNO_ADMIN_KEY||'';
 const allowedOrigins=new Set((process.env.ALLOWED_ORIGINS||'https://adprojectai.github.io').split(',').map(value=>value.trim()).filter(Boolean));
-const seedBook={id:'fikh-ibn-abbas',title:'Фикх Ибн Аббаса — том первый',arabicTitle:'فقه ابن عباس',author:'Ибн Аббас',description:'Двуязычная книга в оригинальном PDF.',pdfName:'fikh-ibn-abbas.pdf',coverName:''};
+const bookCategories=new Set(['aqidah','quran','hadith','fiqh','worship','seerah','dua','akhlaq','family','children','other']);
+const seedBook={id:'fikh-ibn-abbas',title:'Фикх Ибн Аббаса — том первый',arabicTitle:'فقه ابن عباس',author:'Ибн Аббас',category:'fiqh',description:'Двуязычная книга в оригинальном PDF.',pdfName:'fikh-ibn-abbas.pdf',coverName:''};
 
 await fs.mkdir(booksRoot,{recursive:true});
 await fs.mkdir(tempRoot,{recursive:true});
@@ -36,7 +37,8 @@ function requireAdmin(req,res,next){if(!sameSecret(req.get('x-sumno-admin-key'))
 function safeFileName(value){return typeof value==='string'&&path.basename(value)===value&&value.length<180}
 function cleanMetadata(body){
   const clean=value=>String(value||'').trim();
-  return {title:clean(body.title).slice(0,90),arabicTitle:clean(body.arabicTitle).slice(0,120),author:clean(body.author).slice(0,90),description:clean(body.description).slice(0,1000)};
+  const category=clean(body.category);
+  return {title:clean(body.title).slice(0,90),arabicTitle:clean(body.arabicTitle).slice(0,120),author:clean(body.author).slice(0,90),category:bookCategories.has(category)?category:'other',description:clean(body.description).slice(0,1000)};
 }
 function fileAllowed(file,kind){
   const extension=path.extname(file.originalname||'').toLowerCase();
