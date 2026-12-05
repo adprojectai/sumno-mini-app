@@ -146,7 +146,7 @@ function renderCategoryFilters(){
   const items=[{id:'all'},...categoryItems];
   nav.setAttribute('aria-label',({ru:'Разделы библиотеки',en:'Library sections',ar:'أقسام المكتبة'})[currentLanguage]);
   nav.innerHTML=items.map(item=>`<button type="button" class="category-chip${item.id===selectedCategory?' active':''}" data-category="${item.id}" aria-pressed="${item.id===selectedCategory}">${escapeHTML(categoryLabel(item.id))}</button>`).join('');
-  nav.querySelectorAll('[data-category]').forEach(button=>button.addEventListener('click',()=>{selectedCategory=button.dataset.category;renderBooks()}));
+  nav.querySelectorAll('[data-category]').forEach(button=>button.addEventListener('click',()=>{activeCollectionId='';selectedCategory=button.dataset.category;renderBooks()}));
 }
 function applyLanguage(language){
   currentLanguage=ui[language]?language:'ru';localStorage.setItem(languageKey,currentLanguage);document.documentElement.lang=currentLanguage;document.documentElement.dir=currentLanguage==='ar'?'rtl':'ltr';
@@ -222,7 +222,7 @@ function renderBooks(){
   const collection=collectionGroups.find(book=>book.id===activeCollectionId);
   const childBooks=collection?all.filter(book=>book.collectionId===activeCollectionId).sort((a,b)=>(Number(a.volumeNumber)||0)-(Number(b.volumeNumber)||0)):[];
   let books=collection?childBooks.filter(book=>!query||normalizeSearchText([book.title,book.arabicTitle,book.author].join(' ')).includes(query)):all.filter(book=>!book.collectionId&&(selectedCategory==='all'||(book.category||'other')===selectedCategory)).filter(book=>!query||normalizeSearchText([book.title,book.arabicTitle,book.author,localized(book,'title'),localized(book,'author')].join(' ')).includes(query));
-  if(!collection&&(!selectedCategory||selectedCategory==='all'||collectionGroups.some(group=>group.category===selectedCategory)))books=[...collectionGroups.filter(group=>(selectedCategory==='all'||group.category===selectedCategory)&&(!query||normalizeSearchText([group.title,group.arabicTitle,group.author].join(' ')).includes(query))),...books];
+  if(!collection&&(!selectedCategory||selectedCategory==='all'||collectionGroups.some(group=>group.category===selectedCategory)))books=[...collectionGroups.filter(group=>(selectedCategory==='all'||group.category===selectedCategory)&&(!query||normalizeSearchText([group.title,group.arabicTitle,group.author].join(' ')).includes(query)||all.some(child=>child.collectionId===group.id&&normalizeSearchText([child.title,child.arabicTitle,child.author].join(' ')).includes(query)))),...books];
   const heading=document.querySelector('.list-heading');heading.textContent=collection?collection.title:categoryLabel(selectedCategory);
   let back=document.querySelector('#collection-back');
   if(collection){if(!back){back=document.createElement('button');back.id='collection-back';back.type='button';back.className='collection-back';document.querySelector('.list-heading-row').prepend(back);back.addEventListener('click',()=>{activeCollectionId='';searchInput.value='';renderBooks()})}back.textContent=`← ${categoryLabel(collection.category)}`;back.classList.remove('hidden')}
